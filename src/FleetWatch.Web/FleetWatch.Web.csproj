@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../FleetWatch.Core/FleetWatch.Core.csproj" />
+    <ProjectReference Include="../FleetWatch.Storage/FleetWatch.Storage.csproj" />
+    <Content Update="Demo/devices.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

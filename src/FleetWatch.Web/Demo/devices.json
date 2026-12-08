@@ -1,0 +1,22 @@
+[
+  {
+    "device": { "id": "demo-printer-a", "module": "printers", "category": "printer", "name": "PRN-DEMO-A", "address": "192.0.2.10", "location": "A" },
+    "successfulAgeSeconds": 10, "condition": "Attention", "latencyMs": 4, "blackPercent": 7
+  },
+  {
+    "device": { "id": "demo-printer-b", "module": "printers", "category": "printer", "name": "PRN-DEMO-B", "address": "192.0.2.11", "location": "B" },
+    "successfulAgeSeconds": 900, "failedAgeSeconds": 6, "condition": "Healthy", "failure": "TimedOut", "latencyMs": 14, "blackPercent": 58
+  },
+  {
+    "device": { "id": "demo-totem-a", "module": "totems", "category": "totem", "name": "TOTEM-DEMO-A", "address": "192.0.2.20", "location": "A" },
+    "successfulAgeSeconds": 18, "condition": "Attention", "latencyMs": 12, "session": "Present", "application": "Absent", "printerQueue": "Present"
+  },
+  {
+    "device": { "id": "demo-panel-a", "module": "totems", "category": "panel", "name": "PANEL-DEMO-A", "address": "192.0.2.21", "location": "A" },
+    "failedAgeSeconds": 4, "condition": "Unknown", "failure": "AccessDenied", "session": "Unknown", "application": "Unknown", "printerQueue": "NotApplicable"
+  },
+  {
+    "device": { "id": "demo-clock-a", "module": "totems", "category": "clock", "name": "CLOCK-DEMO-A", "address": "192.0.2.22", "location": "B" },
+    "successfulAgeSeconds": 22, "condition": "Healthy", "latencyMs": 9, "session": "NotApplicable", "application": "NotApplicable", "printerQueue": "NotApplicable"
+  }
+]

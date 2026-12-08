@@ -1,0 +1,25 @@
+bin/
+obj/
+TestResults/
+.vs/
+*.user
+*.suo
+
+# Local configuration and runtime data
+.env
+.env.*
+appsettings.Local.json
+data/
+deployment/
+branding/
+logs/
+exports/
+*.db*
+*.sqlite*
+*.log
+*.trx
+*.csv
+*.local.json
+*.pfx
+*.p12
+*.key

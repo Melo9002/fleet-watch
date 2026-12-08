@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Product" xml:space="preserve"><value>FleetWatch</value></data>
+  <data name="Subtitle" xml:space="preserve"><value>Infrastructure monitoring</value></data>
+  <data name="DemoMode" xml:space="preserve"><value>Synthetic demo</value></data>
+  <data name="DemoExplanation" xml:space="preserve"><value>These examples use fabricated readings. FleetWatch does not contact devices in this milestone.</value></data>
+  <data name="EmptyMode" xml:space="preserve"><value>No live collectors are configured.</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Printers" xml:space="preserve"><value>Printers</value></data>
+  <data name="Totems" xml:space="preserve"><value>Totems</value></data>
+  <data name="Device" xml:space="preserve"><value>Device</value></data>
+  <data name="Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Location" xml:space="preserve"><value>Zone</value></data>
+  <data name="Health" xml:space="preserve"><value>Last observed state</value></data>
+  <data name="Freshness" xml:space="preserve"><value>Data freshness</value></data>
+  <data name="Attempt" xml:space="preserve"><value>Last attempt</value></data>
+  <data name="Success" xml:space="preserve"><value>Last successful reading</value></data>
+  <data name="Checks" xml:space="preserve"><value>Last observed readings</value></data>
+  <data name="NoDevices" xml:space="preserve"><value>No devices in this module.</value></data>
+  <data name="Collector" xml:space="preserve"><value>Collector status</value></data>
+  <data name="Collector_Unknown" xml:space="preserve"><value>Not monitored</value></data>
+  <data name="Missing" xml:space="preserve"><value>—</value></data>
+  <data name="Device_Healthy" xml:space="preserve"><value>Healthy</value></data>
+  <data name="Device_Attention" xml:space="preserve"><value>Needs attention</value></data>
+  <data name="Device_Failed" xml:space="preserve"><value>Failure observed</value></data>
+  <data name="Device_Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Freshness_Current" xml:space="preserve"><value>Current</value></data>
+  <data name="Freshness_Stale" xml:space="preserve"><value>Stale</value></data>
+  <data name="Freshness_Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Attempt_Observed" xml:space="preserve"><value>Read succeeded</value></data>
+  <data name="Attempt_TimedOut" xml:space="preserve"><value>Timed out</value></data>
+  <data name="Attempt_AccessDenied" xml:space="preserve"><value>Access denied</value></data>
+  <data name="Attempt_Error" xml:space="preserve"><value>Query error</value></data>
+  <data name="Category_printer" xml:space="preserve"><value>Printer</value></data>
+  <data name="Category_totem" xml:space="preserve"><value>Totem</value></data>
+  <data name="Category_panel" xml:space="preserve"><value>Display panel</value></data>
+  <data name="Category_clock" xml:space="preserve"><value>Clock</value></data>
+  <data name="Component_Present" xml:space="preserve"><value>Present</value></data>
+  <data name="Component_Absent" xml:space="preserve"><value>Absent</value></data>
+  <data name="Component_Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Component_NotApplicable" xml:space="preserve"><value>Not applicable</value></data>
+  <data name="Latency" xml:space="preserve"><value>Latency</value></data>
+  <data name="Supply_Black" xml:space="preserve"><value>Black toner</value></data>
+  <data name="Session" xml:space="preserve"><value>Session</value></data>
+  <data name="Application" xml:space="preserve"><value>Application</value></data>
+  <data name="PrinterQueue" xml:space="preserve"><value>Printer queue</value></data>
+  <data name="UnknownCategory" xml:space="preserve"><value>Other</value></data>
+</root>

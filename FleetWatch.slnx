@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FleetWatch.Core/FleetWatch.Core.csproj" />
+    <Project Path="src/FleetWatch.Storage/FleetWatch.Storage.csproj" />
+    <Project Path="src/FleetWatch.Web/FleetWatch.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FleetWatch.Tests/FleetWatch.Tests.csproj" />
+  </Folder>
+</Solution>

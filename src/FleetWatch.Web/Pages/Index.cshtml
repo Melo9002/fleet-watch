@@ -1,0 +1,129 @@
+@page
+@using System.Globalization
+@using FleetWatch.Web
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UiText> Text
+@model FleetWatch.Web.Pages.IndexModel
+@{
+    var culture = CultureInfo.CurrentUICulture.Name;
+    var missing = Text["Missing"].Value;
+    string FormatTimestamp(DateTimeOffset? at) => at is DateTimeOffset value
+        ? value.UtcDateTime.ToString("g", CultureInfo.CurrentCulture) + " UTC"
+        : missing;
+}
+<!doctype html>
+<html lang="@culture">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@Text["Product"]</title>
+    <link rel="stylesheet" href="/fleetwatch.css" />
+</head>
+<body style="--accent: @Model.Branding.AccentColor">
+    <header>
+        <div class="brand">
+            @if (Model.Branding.Logo is not null)
+            {
+                <img src="/branding/logo" alt="" width="40" height="40" />
+            }
+            <strong>@Model.Branding.DisplayName</strong>
+            @if (Model.Branding.DisplayName != "FleetWatch")
+            {
+                <span>@Text["Product"]</span>
+            }
+        </div>
+        <nav aria-label="@Text["Language"]">
+            <a href="?culture=en&amp;ui-culture=en" hreflang="en" lang="en" aria-current="@(culture == "en" ? "page" : null)">English</a>
+            <a href="?culture=pt-BR&amp;ui-culture=pt-BR" hreflang="pt-BR" lang="pt-BR" aria-current="@(culture == "pt-BR" ? "page" : null)">Português (Brasil)</a>
+        </nav>
+    </header>
+    <main>
+        <h1>@Text["Subtitle"]</h1>
+        @if (Model.DemoMode)
+        {
+            <p><strong>@Text["DemoMode"]</strong> · @Text["DemoExplanation"]</p>
+        }
+        else
+        {
+            <p>@Text["EmptyMode"]</p>
+        }
+        <p>@Text["Collector"]: <strong>@Text[$"Collector_{Model.Collector.Availability}"]</strong></p>
+
+        @foreach (var module in Model.Modules)
+        {
+            var sectionId = module.LabelKey.ToLowerInvariant();
+            <section aria-labelledby="@sectionId">
+                <h2 id="@sectionId">@Text[module.LabelKey]</h2>
+                @if (module.Devices.Count == 0)
+                {
+                    <p>@Text["NoDevices"]</p>
+                    continue;
+                }
+                <div class="table-container" tabindex="0" role="region" aria-labelledby="@sectionId">
+                    <table aria-labelledby="@sectionId">
+                        <thead>
+                            <tr>
+                                <th scope="col">@Text["Device"]</th>
+                                <th scope="col">@Text["Health"]</th>
+                                <th scope="col">@Text["Freshness"]</th>
+                                <th scope="col">@Text["Attempt"]</th>
+                                <th scope="col">@Text["Success"]</th>
+                                <th scope="col">@Text["Checks"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var row in module.Devices)
+                        {
+                            var category = Text[$"Category_{row.Device.Category}"];
+                            <tr>
+                                <th scope="row">
+                                    @row.Device.Name
+                                    <small>@row.Device.Address · @(category.ResourceNotFound ? Text["UnknownCategory"] : category) · @Text["Location"] @row.Device.Location</small>
+                                </th>
+                                <td>@Text[$"Device_{row.Condition}"]</td>
+                                <td><span class="pill" data-freshness="@row.Freshness">@Text[$"Freshness_{row.Freshness}"]</span></td>
+                                <td>
+                                    @if (row.LastAttempt is { } attempt)
+                                    {
+                                        @Text[$"Attempt_{attempt.Outcome}"]
+                                        <small>@FormatTimestamp(attempt.At)</small>
+                                    }
+                                    else
+                                    {
+                                        @missing
+                                    }
+                                </td>
+                                <td>@FormatTimestamp(row.LastSuccess)</td>
+                                <td>
+                                    @if ((row.Printer?.ReachabilityLatencyMs ?? row.Totem?.ReachabilityLatencyMs) is int latency)
+                                    {
+                                        <div>@Text["Latency"]: @latency ms</div>
+                                    }
+                                    @if (row.Printer is { } printer)
+                                    {
+                                        foreach (var supply in printer.Supplies)
+                                        {
+                                            <div>@Text[$"Supply_{supply.Supply}"]: @(supply.Percent is int percent ? $"{percent}%" : missing)</div>
+                                        }
+                                    }
+                                    @if (row.Totem is { } totem)
+                                    {
+                                        <div>@Text["Session"]: @Text[$"Component_{totem.Session}"]</div>
+                                        <div>@Text["Application"]: @Text[$"Component_{totem.Application}"]</div>
+                                        <div>@Text["PrinterQueue"]: @Text[$"Component_{totem.PrinterQueue}"]</div>
+                                    }
+                                    @if (row.Printer is null && row.Totem is null)
+                                    {
+                                        @missing
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        }
+    </main>
+</body>
+</html>
