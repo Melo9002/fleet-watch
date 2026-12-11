@@ -11,7 +11,7 @@ O Marco 00 foi aprovado. A campanha completa está autorizada; as etapas registr
 | Implantação e QA | Módulos operacionais | Compilação e publicação Release, testes de backup e restauração, scripts Windows com SCM simulado e navegador. | Verificado localmente. Registro do serviço real pendente |
 | Revisão da entrega | Todas as etapas | Revisão independente, correções testadas, verificação de privacidade e confirmação do remoto e CI na entrega. | Revisado. Consulte a CI publicada no GitHub Actions |
 
-Decisão pendente: licença de software. Validação externa pendente: impressoras e estações Windows representativas com identidades autorizadas. Nenhum reinício real faz parte do QA.
+A pessoa responsável aprovou a [Licença MIT](../../LICENSE). Ainda falta validar impressoras e estações Windows representativas com identidades autorizadas. Nenhum reinício real faz parte do QA.
 
 ## Evidências locais
 

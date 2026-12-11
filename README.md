@@ -24,4 +24,4 @@ Open [localhost:5078](http://localhost:5078). Use the language links in the head
 - [Roadmap](docs/en/roadmap.md) · [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md) · [Security and privacy](SECURITY.md) · [Agent instructions](AGENTS.md)
 
-The project owner has not selected a software license. Consult the owner before redistributing source or binaries.
+FleetWatch is licensed under the [MIT License](LICENSE). Third-party dependencies retain their own licenses.

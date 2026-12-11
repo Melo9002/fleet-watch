@@ -11,7 +11,7 @@ Milestone 00 was approved. The full campaign is authorized; stage boundaries tra
 | Deployment and QA | Working modules | Release build and publish, reversible backup/restore tests, Windows script tests with fake SCM, browser workflow inspections. | Verified locally. Real service installation pending |
 | Release review | All above | Independent review, corrective tests, all outgoing commits screened, remote and CI verified at handoff. | Reviewed. See GitHub Actions for published CI |
 
-Owner decision pending: public software license. External validation pending: representative printers and Windows stations under approved identities. No live restart is part of QA.
+The owner approved the [MIT License](../../LICENSE). External validation is pending for representative printers and Windows stations under approved identities. No live restart is part of QA.
 
 ## Local evidence
 

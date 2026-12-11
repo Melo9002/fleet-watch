@@ -2,6 +2,7 @@
 
 ## Unreleased — MVP campaign
 
+- Adopted the MIT License for FleetWatch and included it in the application publish output.
 - Added independent collection schedules, allowlisted ICMP/SNMP/WMI probes, durable readings, alerts, recovery, and cautious replacement detection.
 - Added inventory CRUD and CSV, diagnostics and device history, bilingual saved language, external settings editing, separate operator roles, and restart audit and confirmation.
 - Added Windows Service packaging scripts, backup and restore, expanded synthetic scenarios, and deployment and security validation.
@@ -16,6 +17,7 @@
 
 ### Em desenvolvimento — Campanha MVP
 
+- Adotada a Licença MIT para o FleetWatch, incluída na publicação da aplicação.
 - Adicionadas coletas independentes, ICMP/SNMP/WMI por lista autorizada, histórico persistente, alertas, recuperação e suspeitas de troca.
 - Adicionados cadastro e CSV, diagnóstico e histórico por equipamento, idioma salvo, configuração externa, funções separadas e confirmação e auditoria de reinício.
 - Adicionados scripts de serviço Windows, backup e restauração, cenários sintéticos e validação de implantação e segurança.

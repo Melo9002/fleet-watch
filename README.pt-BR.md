@@ -24,4 +24,4 @@ Abra [localhost:5078](http://localhost:5078). Use os links no cabeçalho para al
 - [Roteiro](docs/pt-BR/roteiro.md) · [Histórico de mudanças](CHANGELOG.md#português-brasil)
 - [Como contribuir](CONTRIBUTING.md#português-brasil) · [Segurança e privacidade](SECURITY.md#português-brasil) · [Instruções para agentes](AGENTS.md#português-brasil)
 
-A pessoa responsável pelo projeto ainda não selecionou uma licença de software. Consulte-a antes de redistribuir o código ou os binários.
+O FleetWatch está disponível sob a [Licença MIT](LICENSE). As dependências de terceiros mantêm suas próprias licenças.
