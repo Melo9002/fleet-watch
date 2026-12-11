@@ -6,21 +6,21 @@
 
 FleetWatch helps technicians find devices needing attention and understand why a reading is current, stale, or unavailable. Both device modules share inventory, collection timing, persistence, and dashboard conventions.
 
-- Printers will use reachability and latency checks, SNMP consumable levels, configurable thresholds, history, suspected replacements, and inventory search, sorting, filtering, and export.
-- Totems will support reachability and latency, Windows sessions, configurable process checks, attached printer queues, and history. A clock can have reachability alone. Maintenance will require separate authorization from read-only collection.
-- Milestone 00 runs synthetic examples and establishes contracts. It contains no live collector or maintenance control.
+- Printers support reachability and latency checks, SNMP consumable levels, configurable thresholds, history, suspected replacements, and inventory search, sorting, filtering, and export.
+- Totems support reachability and latency, Windows console sessions, configurable process checks, printer queues, and history. A clock can have reachability alone. Station maintenance has its own authorization.
+- The demo is the default and never reaches live equipment. See the [operations guide](operations.md) for explicit live configuration and validation limits.
 
 ## Structure
 
 | Directory | Responsibility |
 |---|---|
 | src/FleetWatch.Core | Shared observation, attempt, event, collector, and inventory types. Separate printer and totem payloads. No web, storage, or protocol dependencies. |
-| src/FleetWatch.Storage | Parameterized SQLite inventory initialization and queries. No UI or network calls. |
-| src/FleetWatch.Web | Startup, settings, localization, branding, synthetic scenarios, and Razor Pages. |
+| src/FleetWatch.Storage | Parameterized SQLite inventory, attempts, observations, alerts, event history, migrations, and collector run summaries. No UI or network calls. |
+| src/FleetWatch.Web | Independently scheduled collectors, protocol adapters, synthetic scenarios, operator access, settings, and Razor Pages. |
 | tests/FleetWatch.Tests | xUnit tests for behavior and in-process HTTP and SQLite integration. |
 | config, docs | Synthetic example settings and bilingual documentation. |
 
-The dashboard reads inventory from SQLite and uses the bundled fixture to reconstruct demonstration observations. Fixture ages are anchored at process startup, so the display becomes stale if enough time passes. Latest observations and failed attempts have separate timestamps. An error retains the last successful reading and never changes device condition. Collector availability is independent of device state. Event certainty is modeled separately from severity. Persistent telemetry, queries, and event review are future work.
+The demo seeds its scenarios into the same SQLite store and workflow used by live collectors. Later demo startup preserves existing history. The last attempt and last successful reading have separate timestamps. Failed queries never replace a valid reading. Collector availability is independent of device state. Event certainty is separate from severity.
 
 ## Development and QA
 
@@ -36,7 +36,7 @@ Open the local URL, confirm both modules and the language toggle, and use Ctrl+C
 
 ## Configuration reference
 
-Start with [the example](../../config/appsettings.example.json) and copy it to an external deployment directory. Set FLEETWATCH_CONFIG to its absolute path, or omit the variable for defaults. An explicitly configured missing or malformed file fails startup. Environment variables such as FleetWatch__DemoMode override JSON. Command-line settings take precedence over those variables. Restart the app after changing configuration.
+Start with [the example](../../config/appsettings.example.json) and copy it to an external deployment directory. Set FLEETWATCH_CONFIG to its absolute path or use --deployment-config. A missing or malformed explicit file fails startup. Environment variables such as FleetWatch__DemoMode override JSON. Command-line settings take precedence over those variables. Restart after changing settings. The authorized Settings page edits only safe numeric fields in the selected external file.
 
 | Key under FleetWatch | Default | Behavior |
 |---|---|---|
@@ -47,11 +47,11 @@ Start with [the example](../../config/appsettings.example.json) and copy it to a
 | Branding:LogoPath | no custom logo | Optional absolute path to a local PNG up to 1 MiB and 2,048 pixels per side. The UI falls back to its text identity when the image is missing, unreadable, or fails format checks. |
 | Branding:AccentColor | #2563eb | Optional six-digit hexadecimal color with a leading #. Invalid colors fall back to the default. |
 
-The UI supports en and pt-BR and defaults to English when no supported culture is resolved. The header sets the culture explicitly. Dates use the selected locale and are displayed in UTC. The web demo uses loopback HTTP for development. Do not expose it as a production service while authentication and deployment controls are pending.
+The UI supports en and pt-BR, remembers the language in a cookie, and defaults to English when no supported culture is resolved. Dates use the selected locale and appear in UTC. Use loopback for development. Remote operator access requires HTTPS and the intended role.
 
 ## Troubleshooting
 
 - SDK selection fails: run dotnet --list-sdks and check the feature band against global.json.
 - Startup rejects settings: verify the absolute configuration and storage paths, numeric ranges, and write permissions on the data directory.
-- Empty dashboard: check DemoMode. Turning it off does not enable live monitoring.
-- Old demo data: a restart resets the example observation times. Existing synthetic inventory persists in demo.db. Point test runs at a temporary data folder for a clean setup.
+- Empty dashboard: check DemoMode, the inventory, and the active filters. Turning demo off does not enable live collection.
+- Old demo data: the fixed stale scenarios stay stale by design. Start with a new data folder to reset the demo.

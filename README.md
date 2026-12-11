@@ -4,7 +4,7 @@
 
 FleetWatch is a lightweight, self-hosted, modular infrastructure monitoring platform for IT teams. **Printers** and **Totems** are both required for the MVP. Totems include Windows kiosks, display panels, and simpler devices such as clocks.
 
-Milestone 00 includes a bilingual Razor Pages dashboard with synthetic devices, SQLite inventory, monitoring contracts, deployment configuration, and optional branding. Live collectors, historical observations, replacement detection, operator actions, and installation as a Windows Service are planned.
+FleetWatch includes read-only ICMP/SNMP printer monitoring and Windows station inspection, persistent inventory and history, an operational dashboard, and role-gated administration. The default synthetic demo exercises both modules without reaching a real device. Windows Service scripts are included. Live hardware and the intended Windows service identity still require an authorized pilot.
 
 ## Quick start
 
@@ -18,7 +18,9 @@ Open [localhost:5078](http://localhost:5078). Use the language links in the head
 ## Project guides
 
 - [Scope, architecture, configuration, development, and troubleshooting](docs/en/guide.md)
-- [Architecture decisions](docs/en/adr/0001-foundation.md)
+- [Demo, module workflows, access, and Windows deployment](docs/en/operations.md)
+- [MVP campaign evidence](docs/en/campaign.md)
+- [Foundation decisions](docs/en/adr/0001-foundation.md) · [Monitoring runtime decisions](docs/en/adr/0002-monitoring-runtime.md)
 - [Roadmap](docs/en/roadmap.md) · [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md) · [Security and privacy](SECURITY.md) · [Agent instructions](AGENTS.md)
 

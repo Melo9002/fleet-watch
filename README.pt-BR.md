@@ -4,7 +4,7 @@
 
 O FleetWatch é uma plataforma leve, modular e auto-hospedada para equipes de TI monitorarem infraestrutura. **Impressoras** e **Totens** são módulos obrigatórios do MVP. O módulo de totens inclui terminais Windows, painéis e equipamentos simples, como relógios.
 
-O Marco 00 inclui um painel bilíngue em Razor Pages com equipamentos sintéticos, inventário SQLite, contratos de monitoramento, configuração de implantação e identidade visual opcional. Coletores reais, histórico de observações, detecção de trocas, ações operacionais e instalação como serviço do Windows estão no planejamento.
+O FleetWatch inclui consultas ICMP/SNMP de impressoras e inspeção de estações Windows, inventário e histórico persistentes, painel operacional e administração por função. A demonstração padrão usa os dois módulos sem consultar equipamentos reais. A instalação como serviço está disponível por script. A validação com hardware real e com a identidade de serviço prevista ainda exige um piloto autorizado.
 
 ## Início rápido
 
@@ -18,7 +18,9 @@ Abra [localhost:5078](http://localhost:5078). Use os links no cabeçalho para al
 ## Guias do projeto
 
 - [Escopo, arquitetura, configuração, desenvolvimento e solução de problemas](docs/pt-BR/guia.md)
-- [Decisões de arquitetura](docs/pt-BR/adr/0001-fundacao.md)
+- [Demonstração, módulos, acesso e instalação no Windows](docs/pt-BR/operacao.md)
+- [Evidências da campanha MVP](docs/pt-BR/campanha.md)
+- [Decisões da fundação](docs/pt-BR/adr/0001-fundacao.md) · [Decisões de monitoramento](docs/pt-BR/adr/0002-monitoramento.md)
 - [Roteiro](docs/pt-BR/roteiro.md) · [Histórico de mudanças](CHANGELOG.md#português-brasil)
 - [Como contribuir](CONTRIBUTING.md#português-brasil) · [Segurança e privacidade](SECURITY.md#português-brasil) · [Instruções para agentes](AGENTS.md#português-brasil)
 

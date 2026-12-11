@@ -6,21 +6,21 @@
 
 O FleetWatch ajuda a TI a encontrar equipamentos que precisam de atenção e entender por que uma leitura está atual, desatualizada ou indisponível. Os dois módulos compartilham inventário, intervalos de coleta, armazenamento e convenções do painel.
 
-- Impressoras terão alcance e latência, níveis de insumo via SNMP, limites configuráveis, histórico, suspeitas de troca e busca, ordenação, filtros e exportação do inventário.
-- Totens terão alcance e latência, sessões do Windows, verificação configurável de processos, filas de impressão e histórico. Um relógio pode ter só a checagem de alcance. A manutenção terá autorização separada da coleta de leitura.
-- O Marco 00 executa exemplos sintéticos e estabelece os contratos. Nenhum coletor real ou controle de manutenção está disponível.
+- Impressoras têm alcance e latência, insumos via SNMP, limites configuráveis, histórico, suspeitas de troca e busca, ordenação, filtros e exportação.
+- Totens têm alcance e latência, sessões de console Windows, verificação configurável de processos, filas e histórico. Relógios podem ter apenas checagem de alcance. A manutenção tem autorização própria.
+- A demonstração padrão não consulta equipamentos reais. Veja o [guia de operação](operacao.md) para configuração real explícita e limites de validação.
 
 ## Estrutura
 
 | Diretório | Responsabilidade |
 |---|---|
 | src/FleetWatch.Core | Tipos compartilhados de observação, tentativa, evento, coletor e inventário. Dados específicos de impressoras e totens em módulos separados. Sem dependências de web, armazenamento ou protocolo. |
-| src/FleetWatch.Storage | Inicialização e consulta do inventário SQLite com parâmetros. Sem chamadas de rede ou interface. |
-| src/FleetWatch.Web | Inicialização, configuração, localização, identidade visual, cenários sintéticos e Razor Pages. |
+| src/FleetWatch.Storage | Inventário, tentativas, observações, alertas, eventos, migrações e resumos de coleta em SQLite parametrizado. Sem rede ou interface. |
+| src/FleetWatch.Web | Coletas independentes, adaptadores de protocolo, cenários sintéticos, acesso, configuração e Razor Pages. |
 | tests/FleetWatch.Tests | Testes xUnit de comportamento e integração HTTP em memória e SQLite. |
 | config, docs | Configuração de exemplo e documentação bilíngue. |
 
-O painel lê o inventário no SQLite e reconstrói as observações da demonstração com o arquivo de exemplos. A idade das leituras parte da inicialização do processo, então a tela mostra dados desatualizados depois do limite. A última observação válida e a tentativa mais recente têm horários próprios. Uma falha mantém a leitura anterior e não altera a condição do equipamento. A disponibilidade do coletor é independente do estado do dispositivo. A certeza de um evento é diferente da sua gravidade. Histórico persistente de telemetria, consultas e revisão de eventos estão planejados.
+A demonstração cria cenários no mesmo banco SQLite e fluxo usados pelos coletores reais. Reiniciar preserva o histórico existente. A última tentativa e a última leitura válida têm horários próprios. Uma consulta com erro não substitui uma observação válida. A disponibilidade do coletor independe da condição do equipamento. A certeza de um evento é diferente da gravidade.
 
 ## Desenvolvimento e QA
 
@@ -36,7 +36,7 @@ Abra o endereço local, confira os dois módulos e a troca de idioma, e pression
 
 ## Referência de configuração
 
-Copie [o exemplo](../../config/appsettings.example.json) para uma pasta externa de implantação. Defina FLEETWATCH_CONFIG com o caminho absoluto do arquivo ou omita a variável para usar os padrões. Um arquivo definido explicitamente que não existe ou tem JSON inválido impede a inicialização. Variáveis como FleetWatch__DemoMode sobrescrevem o JSON. Argumentos da linha de comando têm prioridade sobre essas variáveis. Reinicie a aplicação após editar a configuração.
+Copie [o exemplo](../../config/appsettings.example.json) para uma pasta externa. Defina FLEETWATCH_CONFIG com o caminho absoluto ou use --deployment-config. Um arquivo explícito ausente ou inválido impede a inicialização. Variáveis como FleetWatch__DemoMode sobrescrevem o JSON. Argumentos têm prioridade. Reinicie após uma alteração. A página de configuração, disponível a administradores, edita apenas campos numéricos permitidos no arquivo externo.
 
 | Chave em FleetWatch | Padrão | Comportamento |
 |---|---|---|
@@ -47,11 +47,11 @@ Copie [o exemplo](../../config/appsettings.example.json) para uma pasta externa 
 | Branding:LogoPath | sem logo personalizado | Caminho absoluto opcional de PNG local com até 1 MiB e 2.048 pixels por lado. Se o arquivo faltar, não puder ser lido ou falhar nas verificações de formato, o painel volta à marca em texto. |
 | Branding:AccentColor | #2563eb | Cor opcional em hexadecimal com seis dígitos e # no início. Cores inválidas usam o padrão. |
 
-A interface aceita en e pt-BR. O inglês é usado quando não há um idioma compatível. O cabeçalho permite escolher o idioma. As datas usam o formato local e são exibidas em UTC. A demonstração web usa HTTP restrito à máquina para desenvolvimento. Não a exponha como serviço de produção enquanto faltarem autenticação e controles de implantação.
+A interface aceita en e pt-BR, guarda a escolha em um cookie e usa inglês quando não há idioma compatível. As datas usam o formato local e aparecem em UTC. Use loopback para desenvolvimento. Acesso remoto de operadores exige HTTPS e a função correspondente.
 
 ## Solução de problemas
 
 - SDK incompatível: execute dotnet --list-sdks e compare a faixa com global.json.
 - Falha na inicialização: verifique caminhos absolutos, limites numéricos e permissões de escrita na pasta de dados.
-- Painel vazio: confira DemoMode. Desativar a demonstração não habilita coleta real.
-- Dados antigos na demonstração: reiniciar redefine os horários de exemplo. O inventário sintético continua em demo.db. Para um teste limpo, use uma pasta temporária em DataDirectory.
+- Painel vazio: confira DemoMode, o inventário e os filtros. Desativar a demonstração não habilita a coleta real.
+- Dados antigos na demonstração: os cenários desatualizados permanecem assim de propósito. Para reiniciar a demonstração, use outra pasta de dados.
