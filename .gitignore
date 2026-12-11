@@ -11,7 +11,7 @@ TestResults/
 appsettings.Local.json
 data/
 deployment/
-branding/
+/branding/
 logs/
 exports/
 *.db*
