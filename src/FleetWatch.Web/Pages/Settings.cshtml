@@ -1,0 +1,32 @@
+@page
+@using FleetWatch.Web
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UiText> Text
+@model FleetWatch.Web.Pages.SettingsModel
+@{
+    ViewData["Title"] = Text["Config"].Value;
+}
+<h1>@Text["Config"]</h1>
+<p>@Text["SettingsHelp"]</p>
+@if (Model.Saved) { <p role="status">@Text["SettingsSaved"]</p> }
+@if (Model.Error is { } error) { <p role="alert">@Text[error]</p> }
+@if (Model.Values is not { } data)
+{
+    <p>@Text["SettingsExternal"]</p>
+}
+else
+{
+    <form method="post" class="form-stack">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Values.Revision" value="@data.Revision" />
+        <label>@Text["Printers"] · @Text["Intervals"] <input name="Values.PrinterInterval" type="number" min="10" max="86400" value="@data.PrinterInterval" required /></label>
+        <label>@Text["Totems"] · @Text["Intervals"] <input name="Values.TotemInterval" type="number" min="10" max="86400" value="@data.TotemInterval" required /></label>
+        <label>@Text["Timeout"] <input name="Values.Timeout" type="number" min="1" max="120" value="@data.Timeout" required /></label>
+        <label>@Text["ConcurrentChecks"] <input name="Values.Concurrency" type="number" min="1" max="16" value="@data.Concurrency" required /></label>
+        <label>@Text["Retain"] <input name="Values.Retention" type="number" min="1" max="365" value="@data.Retention" required /></label>
+        <label>@Text["Freshness"] (s) <input name="Values.MaxAge" type="number" min="30" max="86400" value="@data.MaxAge" required /></label>
+        <label>@Text["WarningThreshold"] <input name="Values.Warning" type="number" min="0" max="100" value="@data.Warning" required /></label>
+        <label>@Text["CriticalThreshold"] <input name="Values.Critical" type="number" min="0" max="100" value="@data.Critical" required /></label>
+        <button type="submit">@Text["SaveSettings"]</button>
+    </form>
+}

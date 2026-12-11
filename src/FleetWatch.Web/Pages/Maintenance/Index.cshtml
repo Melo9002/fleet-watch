@@ -1,0 +1,135 @@
+@page "/Maintenance"
+@using System.Globalization
+@using FleetWatch.Web
+@using FleetWatch.Web.Maintenance
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<MaintenanceText> Text
+@model FleetWatch.Web.Pages.Maintenance.IndexModel
+@{
+    Layout = null;
+    var culture = CultureInfo.CurrentUICulture.Name;
+    string FormatTimestamp(DateTimeOffset value) => value.UtcDateTime.ToString("g", CultureInfo.CurrentCulture) + " UTC";
+}
+<!doctype html>
+<html lang="@culture">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@Text["Title"] · FleetWatch</title>
+    <link rel="stylesheet" href="@Url.Content("~/fleetwatch.css")" />
+</head>
+<body>
+    <header>
+        <a href="@Url.Page("/Index", new { culture })">@Text["Back"]</a>
+        <nav aria-label="@Text["Language"]">
+            <a href="@Url.Page("/Maintenance/Index", new { culture = "en" })"
+               hreflang="en" lang="en" aria-current="@(culture == "en" ? "page" : null)">English</a>
+            <a href="@Url.Page("/Maintenance/Index", new { culture = "pt-BR" })"
+               hreflang="pt-BR" lang="pt-BR" aria-current="@(culture == "pt-BR" ? "page" : null)">Português (Brasil)</a>
+        </nav>
+    </header>
+    <main>
+        <h1>@Text["Title"]</h1>
+        @if (Model.Feedback is { } feedback)
+        {
+            <p role="status">@Text[$"RestartResult_{feedback}"]</p>
+        }
+        @if (Model.Mode is null)
+        {
+            <p>@Text["Disabled"]</p>
+        }
+        else
+        {
+            <p>@Text[Model.Mode == RestartMode.Synthetic ? "Synthetic" : "Live"]</p>
+            @if (Model.Targets.Count == 0)
+            {
+                <p>@Text["EmptyTargets"]</p>
+            }
+            else
+            {
+                <form method="get" action="@Url.Page("/Maintenance/Index")">
+                    <input type="hidden" name="culture" value="@culture" />
+                    <label for="targetId">@Text["Select"]</label>
+                    <select id="targetId" name="targetId" required>
+                        <option value="">@Text["None"]</option>
+                        @foreach (var target in Model.Targets)
+                        {
+                            <option value="@target.Id">@target.Name · @target.Address</option>
+                        }
+                    </select>
+                    <button type="submit">@Text["Review"]</button>
+                </form>
+            }
+            @if (Model.PreviewUnavailable)
+            {
+                <p role="status">@Text["PreviewUnavailable"]</p>
+            }
+            @if (Model.Preview is { } preview)
+            {
+                <h2>@Text["ConfirmHeading"]</h2>
+                <p><strong>@preview.Target.Name</strong> · @preview.Target.Address</p>
+                <form method="post" action="@Url.Page("/Maintenance/Index", new { culture })">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="token" value="@preview.Token" />
+                    <label for="confirmedName">@Text["ConfirmPrompt"]</label>
+                    <input id="confirmedName" name="confirmedName" type="text" autocomplete="off" maxlength="120" required />
+                    <button type="submit">@Text["Confirm"]</button>
+                </form>
+            }
+        }
+        <section aria-labelledby="audit">
+            <h2 id="audit">@Text["Audit"]</h2>
+            @if (Model.Operations.Count == 0)
+            {
+                <p>@Text["EmptyAudit"]</p>
+            }
+            else
+            {
+                @if (Model.Operations.Any(entry => entry.Status is RestartStatus.Requested or RestartStatus.OutcomeUnknown))
+                {
+                    <p>@Text["UnknownWarning"] @Text["NoActionAfterUnknown"]</p>
+                }
+                <div class="table-container" tabindex="0" role="region" aria-labelledby="audit">
+                    <table aria-labelledby="audit">
+                        <thead>
+                            <tr>
+                                <th scope="col">@Text["Target"]</th>
+                                <th scope="col">@Text["Actor"]</th>
+                                <th scope="col">@Text["Mode"]</th>
+                                <th scope="col">@Text["State"]</th>
+                                <th scope="col">@Text["RequestedAt"]</th>
+                                <th scope="col">@Text["UpdatedAt"]</th>
+                                <th scope="col">@Text["Details"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var entry in Model.Operations)
+                        {
+                            <tr>
+                                <th scope="row">@entry.DeviceName</th>
+                                <td>@entry.Actor</td>
+                                <td>@Text[$"RestartMode_{entry.Mode}"]</td>
+                                <td>@Text[$"RestartStatus_{entry.Status}"]</td>
+                                <td>@FormatTimestamp(entry.RequestedAt)</td>
+                                <td>@FormatTimestamp(entry.UpdatedAt)</td>
+                                <td><a href="@Url.Page("/Maintenance/Index", null, new { culture, history = entry.Id }, null, null, "history")">@Text["Details"]</a></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            @if (Model.SelectedHistory.Count > 0)
+            {
+                <h3 id="history">@Text["Details"]</h3>
+                <ol>
+                    @foreach (var auditEvent in Model.SelectedHistory)
+                    {
+                        <li>@FormatTimestamp(auditEvent.At) · @Text[$"RestartStatus_{auditEvent.Status}"]</li>
+                    }
+                </ol>
+            }
+        </section>
+    </main>
+</body>
+</html>

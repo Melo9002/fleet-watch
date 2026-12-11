@@ -1,0 +1,39 @@
+@using FleetWatch.Core.Monitoring
+@using FleetWatch.Web
+@using FleetWatch.Web.Pages
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UiText> Text
+@inject FleetWatch.Storage.SqliteInventory Inventory
+@model IReadOnlyList<DeviceEvent>
+@{
+    var activeIds = Inventory.ReadAll().Select(device => device.Id).ToHashSet(StringComparer.Ordinal);
+}
+@if (Model.Count == 0)
+{
+    <p>@Text["NoEvents"]</p>
+}
+else
+{
+    <ul class="event-list">
+    @foreach (var item in Model)
+    {
+        <li><strong>@Text[$"Event_{item.Kind}"]</strong> · @Text[$"Event_{item.Certainty}"]
+            @if (item.Detail is { } detail)
+            {
+                var label = item.Kind == "SuspectedReplacement" ? $"Supply_{detail}" : $"Reason_{detail}";
+                <span>· @DisplayText.Get(Text, label, Text["Reason_Unknown"])</span>
+            }
+            <small>@DisplayText.Time(item.At) ·
+                @if (activeIds.Contains(item.DeviceId))
+                {
+                    <a href="/Device?id=@Uri.EscapeDataString(item.DeviceId)">@item.DeviceId</a>
+                }
+                else
+                {
+                    @item.DeviceId
+                }
+            </small>
+        </li>
+    }
+    </ul>
+}

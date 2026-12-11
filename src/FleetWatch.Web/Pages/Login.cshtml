@@ -1,0 +1,24 @@
+@page
+@model FleetWatch.Web.Pages.LoginModel
+@using FleetWatch.Web
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UiText> Text
+@{
+    ViewData["Title"] = Text["SignIn"].Value;
+}
+<h1>@Text["SignIn"]</h1>
+@if (Model.AccessDenied)
+{
+    <p role="alert">@Text["AccessDenied"]</p>
+}
+@if (Model.Error)
+{
+    <p role="alert">@Text["InvalidLogin"]</p>
+}
+<form method="post" class="form-stack">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+    <label>@Text["LoginName"] <input name="Account" autocomplete="username" maxlength="80" required /></label>
+    <label>@Text["Password"] <input type="password" name="Password" autocomplete="current-password" maxlength="256" required /></label>
+    <button type="submit">@Text["SignIn"]</button>
+</form>

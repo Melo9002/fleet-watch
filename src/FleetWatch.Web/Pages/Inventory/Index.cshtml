@@ -1,0 +1,120 @@
+@page
+@using FleetWatch.Web
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<InventoryText> Text
+@model FleetWatch.Web.Pages.Inventory.IndexModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = Text["Inventory"].Value + " · FleetWatch";
+}
+        <h1>@Text["Inventory"]</h1>
+        <div asp-validation-summary="All" role="alert"></div>
+        @if (Model.Feedback is { } feedback)
+        {
+            <p role="status">@Text[feedback]</p>
+        }
+        <section aria-labelledby="inventory-edit">
+            <h2 id="inventory-edit">@(Model.Editing ? Text["Edit"] : Text["New"])</h2>
+            @if (Model.Editing)
+            {
+                <p>@Text["IdentityLocked"]</p>
+            }
+            <form method="post" asp-page-handler="Save">
+                <input asp-for="Draft.Id" type="hidden" />
+                <p>
+                    <label asp-for="Draft.Module">@Text["Module"]</label>
+                    @if (Model.Editing)
+                    {
+                        <input type="hidden" name="Draft.Module" value="@Model.Draft.Module" />
+                    }
+                    <select asp-for="Draft.Module" required disabled="@Model.Editing">
+                        <option value="">@Text["SelectModule"]</option>
+                        <option value="printers">@Text["Printers"]</option>
+                        <option value="totems">@Text["Totems"]</option>
+                    </select>
+                </p>
+                <p>
+                    <label asp-for="Draft.Category">@Text["Category"]</label>
+                    <input asp-for="Draft.Category" list="category-options" maxlength="32" required readonly="@Model.Editing" />
+                    <datalist id="category-options">
+                        <option value="printer">@Text["Printer"]</option>
+                        <option value="totem">@Text["Totem"]</option>
+                        <option value="panel">@Text["Panel"]</option>
+                        <option value="clock">@Text["Clock"]</option>
+                    </datalist>
+                </p>
+                <p>
+                    <label asp-for="Draft.Name">@Text["Name"]</label>
+                    <input asp-for="Draft.Name" maxlength="100" required />
+                </p>
+                <p>
+                    <label asp-for="Draft.Address">@Text["Address"]</label>
+                    <input asp-for="Draft.Address" maxlength="253" required readonly="@Model.Editing" />
+                </p>
+                <p>
+                    <label asp-for="Draft.Location">@Text["Location"]</label>
+                    <input asp-for="Draft.Location" maxlength="100" />
+                </p>
+                <button type="submit">@Text["Save"]</button>
+                @if (Model.Editing)
+                {
+                    <a asp-page="/Inventory/Index">@Text["Cancel"]</a>
+                }
+            </form>
+        </section>
+        <section aria-labelledby="inventory-transfer">
+            <h2 id="inventory-transfer">@Text["CsvTitle"]</h2>
+            <p>@Text["CsvHelp"] <code>id,module,category,name,address,location</code></p>
+            <form method="post" asp-page-handler="Import" enctype="multipart/form-data">
+                <label asp-for="Upload">@Text["CsvFile"]</label>
+                <input asp-for="Upload" accept=".csv,text/csv" required />
+                <button type="submit">@Text["Import"]</button>
+            </form>
+            <p><a asp-page-handler="Export">@Text["Export"]</a></p>
+        </section>
+        <section aria-labelledby="inventory-devices">
+            <h2 id="inventory-devices">@Text["Devices"]</h2>
+            <form method="get">
+                <label asp-for="Query">@Text["Search"]</label>
+                <input asp-for="Query" type="search" maxlength="100" />
+                <button type="submit">@Text["Search"]</button>
+            </form>
+            @if (Model.Devices.Count == 0)
+            {
+                <p>@Text["Empty"]</p>
+            }
+            else
+            {
+                <div class="table-container" tabindex="0" role="region" aria-labelledby="inventory-devices">
+                    <table>
+                        <thead><tr>
+                            <th scope="col">@Text["Name"]</th><th scope="col">@Text["Module"]</th>
+                            <th scope="col">@Text["Category"]</th><th scope="col">@Text["Address"]</th>
+                            <th scope="col">@Text["Location"]</th><th scope="col">@Text["Actions"]</th>
+                        </tr></thead>
+                        <tbody>
+                        @foreach (var device in Model.Devices)
+                        {
+                            var label = Text[$"Category_{device.Category}"];
+                            <tr>
+                                <th scope="row">@device.Name<small>@device.Id</small></th>
+                                <td>@(device.Module == "printers" ? Text["Printers"] : Text["Totems"])</td>
+                                <td>@(label.ResourceNotFound ? device.Category : label.Value)</td>
+                                <td>@device.Address</td>
+                                <td>@device.Location</td>
+                                <td>
+                                    <a asp-page="/Inventory/Index" asp-route-edit="@device.Id"
+                                       aria-label="@Text["EditDevice", device.Name]">@Text["Edit"]</a>
+                                    <form method="post" asp-page-handler="Delete">
+                                        <input type="hidden" name="id" value="@device.Id" />
+                                        <label><input type="checkbox" name="confirmed" value="true" required /> @Text["ConfirmDelete"]</label>
+                                        <button type="submit" aria-label="@Text["DeleteDevice", device.Name]">@Text["Delete"]</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>

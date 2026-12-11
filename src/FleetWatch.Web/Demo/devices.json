@@ -18,5 +18,33 @@
   {
     "device": { "id": "demo-clock-a", "module": "totems", "category": "clock", "name": "CLOCK-DEMO-A", "address": "192.0.2.22", "location": "B" },
     "successfulAgeSeconds": 22, "condition": "Healthy", "latencyMs": 9, "session": "NotApplicable", "application": "NotApplicable", "printerQueue": "NotApplicable"
+  },
+  {
+    "device": { "id": "demo-printer-critical", "module": "printers", "category": "printer", "name": "PRN-DEMO-C", "address": "192.0.2.12", "location": "B" },
+    "successfulAgeSeconds": 14, "condition": "Failed", "latencyMs": 6, "blackPercent": 2
+  },
+  {
+    "device": { "id": "demo-printer-replaced", "module": "printers", "category": "printer", "name": "PRN-DEMO-D", "address": "192.0.2.13", "location": "C" },
+    "successfulAgeSeconds": 17, "condition": "Healthy", "latencyMs": 5, "blackPercent": 92
+  },
+  {
+    "device": { "id": "demo-printer-unmeasured", "module": "printers", "category": "printer", "name": "PRN-DEMO-E", "address": "192.0.2.14", "location": "C" },
+    "successfulAgeSeconds": 28, "condition": "Unknown", "latencyMs": 7
+  },
+  {
+    "device": { "id": "demo-printer-unreachable", "module": "printers", "category": "printer", "name": "PRN-DEMO-F", "address": "192.0.2.15", "location": "C" },
+    "successfulAgeSeconds": 23, "condition": "Failed"
+  },
+  {
+    "device": { "id": "demo-totem-queue", "module": "totems", "category": "totem", "name": "TOTEM-DEMO-B", "address": "192.0.2.23", "location": "B" },
+    "successfulAgeSeconds": 12, "condition": "Attention", "latencyMs": 11, "session": "Present", "application": "Present", "printerQueue": "Absent"
+  },
+  {
+    "device": { "id": "demo-totem-session", "module": "totems", "category": "totem", "name": "TOTEM-DEMO-C", "address": "192.0.2.24", "location": "B" },
+    "successfulAgeSeconds": 20, "condition": "Attention", "latencyMs": 10, "session": "Absent", "application": "Unknown", "printerQueue": "Present"
+  },
+  {
+    "device": { "id": "demo-totem-recovered", "module": "totems", "category": "totem", "name": "TOTEM-DEMO-D", "address": "192.0.2.25", "location": "C" },
+    "successfulAgeSeconds": 13, "condition": "Healthy", "latencyMs": 13, "session": "Present", "application": "Present", "printerQueue": "Present"
   }
 ]

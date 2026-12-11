@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Station maintenance</value></data>
+  <data name="Back" xml:space="preserve"><value>Monitoring overview</value></data>
+  <data name="Disabled" xml:space="preserve"><value>Station restarts are disabled. Existing records are still available below.</value></data>
+  <data name="Synthetic" xml:space="preserve"><value>Synthetic mode. Restart requests change only simulated station state.</value></data>
+  <data name="Live" xml:space="preserve"><value>Windows mode. A restart request can interrupt use of the selected station.</value></data>
+  <data name="EmptyTargets" xml:space="preserve"><value>No stations are eligible for restart.</value></data>
+  <data name="Select" xml:space="preserve"><value>Select one station</value></data>
+  <data name="Review" xml:space="preserve"><value>Review target</value></data>
+  <data name="ConfirmHeading" xml:space="preserve"><value>Confirm restart</value></data>
+  <data name="ConfirmPrompt" xml:space="preserve"><value>Type the displayed station name exactly to confirm.</value></data>
+  <data name="Confirm" xml:space="preserve"><value>Request restart</value></data>
+  <data name="Target" xml:space="preserve"><value>Target</value></data>
+  <data name="Actor" xml:space="preserve"><value>Operator</value></data>
+  <data name="Mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="State" xml:space="preserve"><value>Outcome</value></data>
+  <data name="RequestedAt" xml:space="preserve"><value>Requested at</value></data>
+  <data name="UpdatedAt" xml:space="preserve"><value>Updated at</value></data>
+  <data name="Details" xml:space="preserve"><value>Audit transitions</value></data>
+  <data name="Audit" xml:space="preserve"><value>Recent requests</value></data>
+  <data name="EmptyAudit" xml:space="preserve"><value>No restart requests recorded.</value></data>
+  <data name="RestartResult_Accepted" xml:space="preserve"><value>The request was recorded. See its outcome below.</value></data>
+  <data name="RestartResult_Disabled" xml:space="preserve"><value>Restarts are disabled.</value></data>
+  <data name="RestartResult_InvalidConfirmation" xml:space="preserve"><value>Confirmation was incomplete, expired or could not be validated. Review the station again.</value></data>
+  <data name="RestartResult_TargetUnavailable" xml:space="preserve"><value>This station is no longer eligible. No request was dispatched.</value></data>
+  <data name="RestartResult_CooldownOrDuplicate" xml:space="preserve"><value>This request was already used or the station has a recent or unresolved request.</value></data>
+  <data name="UnknownWarning" xml:space="preserve"><value>An unresolved request blocks additional restart attempts for this station until an administrator reviews it.</value></data>
+  <data name="RestartMode_Synthetic" xml:space="preserve"><value>Synthetic</value></data>
+  <data name="RestartMode_Windows" xml:space="preserve"><value>Windows</value></data>
+  <data name="RestartStatus_Requested" xml:space="preserve"><value>Requested</value></data>
+  <data name="RestartStatus_Executed" xml:space="preserve"><value>Command accepted; restart not verified</value></data>
+  <data name="RestartStatus_Failed" xml:space="preserve"><value>Dispatch failed</value></data>
+  <data name="RestartStatus_Verified" xml:space="preserve"><value>Verified in simulation</value></data>
+  <data name="RestartStatus_OutcomeUnknown" xml:space="preserve"><value>Dispatch outcome unknown</value></data>
+  <data name="PreviewUnavailable" xml:space="preserve"><value>This station is unavailable for maintenance.</value></data>
+  <data name="NoActionAfterUnknown" xml:space="preserve"><value>No retry will be sent automatically.</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="None" xml:space="preserve"><value>Choose a station</value></data>
+</root>

@@ -1,0 +1,30 @@
+@page
+@using FleetWatch.Web
+@using FleetWatch.Web.Pages
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UiText> Text
+@model AlertsModel
+@{
+    ViewData["Title"] = Text["Alerts"].Value;
+}
+<h1>@Text["Alerts"]</h1>
+@if (Model.Alerts.Count == 0)
+{
+    <p>@Text["NoAlerts"]</p>
+}
+else
+{
+    <ul class="event-list">
+    @foreach (var alert in Model.Alerts)
+    {
+        <li>
+            <a href="/Device?id=@Uri.EscapeDataString(alert.DeviceId)">@Model.Names.GetValueOrDefault(alert.DeviceId, alert.DeviceId)</a>
+            · @Text[$"Device_{alert.Condition}"] · @(alert.RecoveredAt.HasValue ? Text["Recovered"] : Text["Open"])
+            <span>@DisplayText.Get(Text, $"Reason_{alert.Reason}", Text["Reason_Unknown"])</span>
+            <small>@DisplayText.Time(alert.OpenedAt) → @DisplayText.Time(alert.RecoveredAt)</small>
+        </li>
+    }
+    </ul>
+}
+<h2>@Text["DeviceEvents"]</h2>
+@await Html.PartialAsync("_EventList", Model.Events)

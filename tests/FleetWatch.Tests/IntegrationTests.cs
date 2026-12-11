@@ -62,7 +62,7 @@ public sealed class IntegrationTests
 
     private static WebApplicationFactory<Program> Configure(string path, bool demoMode) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-            builder.ConfigureAppConfiguration((_, config) =>
+            builder.UseEnvironment("Testing").ConfigureAppConfiguration((_, config) =>
                 config.AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     ["FleetWatch:DataDirectory"] = path,

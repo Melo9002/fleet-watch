@@ -1,0 +1,38 @@
+@page
+@using FleetWatch.Web
+@using FleetWatch.Web.Pages
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UiText> Text
+@model DiagnosticsModel
+@{
+    ViewData["Title"] = Text["Diagnostics"].Value;
+}
+<h1>@Text["Diagnostics"]</h1>
+<p><strong>@Text["CurrentMode"]:</strong> @(Model.DemoMode ? Text["DemoMode"] : Model.MonitoringEnabled ? Text["LiveMode"] : Text["CollectionDisabled"])</p>
+<h2>@Text["Collectors"]</h2>
+<div class="summary">
+@foreach (var module in new[] { ("printers", "Printers", Model.Options.PrinterIntervalSeconds),
+    ("totems", "Totems", Model.Options.TotemIntervalSeconds) })
+{
+    var run = Model.Runs.FirstOrDefault(item => item.Module == module.Item1);
+    <div>
+        <h3>@Text[module.Item2]</h3>
+        <strong>@Text[Model.Status(run, module.Item3)]</strong>
+        <small>@Text["Attempt"]: @DisplayText.Time(run?.StartedAt)</small>
+        <small>@Text["Completed"]: @DisplayText.Time(run?.FinishedAt)</small>
+        <small>@Text["Observed"]: @(run?.Successful?.ToString() ?? "—") · @Text["Unobserved"]: @(run?.Unsuccessful?.ToString() ?? "—")</small>
+        @if (run?.Failure is { } failure)
+        {
+            <small>@DisplayText.Get(Text, failure, Text["Reason_Unknown"])</small>
+        }
+    </div>
+}
+</div>
+<h2>@Text["Config"]</h2>
+<p>@Text["ReadOnlySummary"]</p>
+<dl class="metrics">
+    <div><dt>@Text["Intervals"]</dt><dd>@Text["Printers"] @Model.Options.PrinterIntervalSeconds · @Text["Totems"] @Model.Options.TotemIntervalSeconds</dd></div>
+    <div><dt>@Text["Timeout"]</dt><dd>@Model.Options.TimeoutSeconds</dd></div>
+    <div><dt>@Text["ConcurrentChecks"]</dt><dd>@Model.Options.ConcurrencyPerModule</dd></div>
+    <div><dt>@Text["Retain"]</dt><dd>@Model.Options.RetentionDays</dd></div>
+</dl>

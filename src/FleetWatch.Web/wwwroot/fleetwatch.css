@@ -15,11 +15,34 @@ nav a[aria-current] { font-weight: 700; }
 h1 { font-size: clamp(1.65rem, 4vw, 2.5rem); }
 h2 { font-size: 1.25rem; margin-top: 2rem; }
 .table-container { overflow: auto; border: 1px solid #dce3ee; border-radius: .5rem; }
-table { width: 100%; min-width: 51rem; border-collapse: collapse; background: white; text-align: left; }
+table { width: 100%; min-width: 45rem; border-collapse: collapse; background: white; text-align: left; }
 th, td { padding: .75rem; vertical-align: top; }
+th[scope="row"] a { white-space: nowrap; }
 thead { background: #e9eef6; }
 tbody tr + tr { border-top: 1px solid #dce3ee; }
 small { display: block; font-weight: normal; color: #46556d; margin-top: .2rem; }
 .pill { display: inline-block; padding: .15rem .45rem; border-radius: .25rem; background: #eef1f5; }
 .pill[data-freshness="Current"] { color: #105933; background: #e3f4e9; }
 .pill[data-freshness="Stale"] { color: #7a4306; background: #fff0d4; }
+.pill[data-condition="Attention"] { color: #734000; background: #fff0d4; }
+.pill[data-condition="Failed"] { color: #8b1024; background: #ffe6e8; }
+.pill[data-condition="Healthy"] { color: #105933; background: #e3f4e9; }
+.notice { background: #e9eef6; padding: .75rem 1rem; border-left: .25rem solid var(--accent); }
+.summary, .filters { display: flex; gap: .75rem; flex-wrap: wrap; margin-block: 1.25rem; }
+.summary > * { min-width: 9rem; flex: 1; border: 1px solid #dce3ee; background: white; padding: .85rem; border-radius: .5rem; }
+.filters { align-items: end; }
+.filters label, .form-stack label { display: grid; gap: .25rem; }
+input, select, button { font: inherit; padding: .4rem .6rem; max-width: 100%; }
+.check, .filters .check { display: flex; align-items: center; gap: .35rem; padding-block: .3rem; }
+nav { flex-wrap: wrap; }
+.brand { color: #17243a; text-decoration: none; }
+.metrics { margin: .3rem 0; }
+.metrics div { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.metrics dd { margin: 0; }
+.metrics dt { font-size: .9rem; }
+.metrics meter { width: 4.5rem; }
+.event-list { padding-inline-start: 1.35rem; }
+.event-list li + li { margin-top: .75rem; }
+.form-stack { display: grid; gap: .9rem; max-width: 34rem; }
+.form-stack button { justify-self: start; }
+:focus-visible { outline: 3px solid #1744a0; outline-offset: 3px; }

@@ -1,0 +1,137 @@
+@using FleetWatch.Core.Monitoring
+@using FleetWatch.Web
+@using FleetWatch.Web.Pages
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UiText> Text
+@model IndexModel
+
+<div class="summary">
+    <div><strong>@Model.NeedsAttention</strong> @Text["Device_Attention"]</div>
+    <div><strong>@Model.Healthy</strong> @Text["HealthySummary"]</div>
+    <div><strong>@Model.StaleOrUnknown</strong> @Text["StaleSummary"]</div>
+    <a href="/Alerts"><strong>@Model.OpenAlerts</strong> @Text["ActiveAlerts"]</a>
+</div>
+@foreach (var module in new[] { (Id: "printers", Name: "Printers"), (Id: "totems", Name: "Totems") })
+{
+    if (!string.IsNullOrEmpty(Model.Module) && Model.Module != module.Id)
+    {
+        continue;
+    }
+    var rows = Model.Devices.Where(row => row.Device.Module == module.Id).ToArray();
+    <section aria-labelledby="@module.Id">
+        <h2 id="@module.Id">@Text[module.Name]</h2>
+        @if (rows.Length == 0)
+        {
+            <p>@Text["NoDevices"]</p>
+            continue;
+        }
+        @foreach (var group in rows.GroupBy(row => module.Id == "totems" ? row.Device.Category : "printer"))
+        {
+            @if (module.Id == "totems")
+            {
+                <h3>@DisplayText.Get(Text, $"Category_{group.Key}", group.Key)</h3>
+            }
+            <div class="table-container" tabindex="0" role="region" aria-labelledby="@module.Id">
+                <table aria-labelledby="@module.Id">
+                    <thead>
+                        <tr>
+                            <th scope="col">@Text["Device"]</th>
+                            <th scope="col">@Text["Health"]</th>
+                            <th scope="col">@Text["Freshness"]</th>
+                            @if (!Model.Compact)
+                            {
+                                <th scope="col">@Text["Attempt"]</th>
+                                <th scope="col">@Text["Success"]</th>
+                            }
+                            <th scope="col">@Text["Checks"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var row in group)
+                    {
+                        var observation = row.Snapshot.LastObservation?.Result;
+                        var attempt = row.Snapshot.LastAttempt;
+                        <tr>
+                            <th scope="row"><a href="/Device?id=@Uri.EscapeDataString(row.Device.Id)">@row.Device.Name</a>
+                                <small>@Text["Location"] @row.Device.Location @if (!Model.Compact) { <span>· @row.Device.Address</span> }</small>
+                            </th>
+                            <td><span class="pill" data-condition="@row.Condition">@Text[$"Device_{row.Condition}"]</span>
+                                @if (row.Reason is { } reason)
+                                {
+                                    <small>@DisplayText.Get(Text, $"Reason_{reason}", Text["Reason_Unknown"])</small>
+                                }
+                                @if (Model.Compact && attempt is { Result.Outcome: not AttemptOutcome.Observed })
+                                {
+                                    <small>@Text["Attempt"]: @Text[$"Attempt_{attempt.Result.Outcome}"]</small>
+                                }
+                            </td>
+                            <td><span class="pill" data-freshness="@row.Freshness">@Text[$"Freshness_{row.Freshness}"]</span></td>
+                            @if (!Model.Compact)
+                            {
+                                <td>
+                                    @(attempt is null ? Text["Missing"] : Text[$"Attempt_{attempt.Result.Outcome}"])
+                                    <small>@DisplayText.Time(attempt?.At)</small>
+                                    @if (attempt?.Result is { Outcome: not AttemptOutcome.Observed, Reason: { } failure })
+                                    {
+                                        <small>@DisplayText.Get(Text, $"Reason_{failure}", Text["Reason_Unknown"])</small>
+                                    }
+                                </td>
+                                <td>@DisplayText.Time(row.Snapshot.LastObservation?.At)</td>
+                            }
+                            <td>
+                                @if (DisplayText.MetricString(attempt?.Result.Metrics, "reachability") is { } reachability)
+                                {
+                                    <div>@Text["Reachability"]: @DisplayText.Get(Text, $"Reachability_{reachability}", Text["UnknownCheck"])</div>
+                                }
+                                @if (observation?.LatencyMs is { } latency)
+                                {
+                                    <div>@Text["Latency"]: @latency ms</div>
+                                }
+                                @if (module.Id == "printers" && observation?.Metrics is not null)
+                                {
+                                    <dl class="metrics">
+                                    @foreach (var supply in DisplayText.Supplies)
+                                    {
+                                        var value = DisplayText.Level(observation.Metrics, supply);
+                                        <div><dt>@Text[$"Supply_{supply}"]</dt><dd>
+                                            @if (value.HasValue)
+                                            {
+                                                <meter min="0" max="100" value="@value.Value" aria-label="@Text[$"Supply_{supply}"]"></meter>
+                                                <span>@(value.Value)%</span>
+                                            }
+                                            else
+                                            {
+                                                @DisplayText.Get(Text, $"Availability_{DisplayText.SupplyAvailability(observation.Metrics, supply)}", Text["Missing"])
+                                            }
+                                        </dd></div>
+                                    }
+                                    </dl>
+                                }
+                                @if (module.Id == "totems" && observation?.Metrics is not null)
+                                {
+                                    <dl class="metrics">
+                                    @foreach (var component in DisplayText.Components)
+                                    {
+                                        <div><dt>@Text[$"Check_{component}"]</dt>
+                                            <dd>@DisplayText.Get(Text, $"Component_{DisplayText.Component(observation.Metrics, component)}", Text["UnknownCheck"])
+                                                @if (DisplayText.MetricString(observation.Metrics, component + "Reason") is { } componentReason)
+                                                {
+                                                    <small>@DisplayText.Get(Text, $"Reason_{componentReason}", Text["Reason_Unknown"])</small>
+                                                }
+                                            </dd></div>
+                                    }
+                                    </dl>
+                                }
+                                @if (observation is null)
+                                {
+                                    @Text["Missing"]
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}

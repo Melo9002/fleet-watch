@@ -7,7 +7,7 @@
   <data name="Product" xml:space="preserve"><value>FleetWatch</value></data>
   <data name="Subtitle" xml:space="preserve"><value>Monitoramento de infraestrutura</value></data>
   <data name="DemoMode" xml:space="preserve"><value>Demonstração com dados sintéticos</value></data>
-  <data name="DemoExplanation" xml:space="preserve"><value>As leituras são fictícias. Neste marco, o FleetWatch não consulta equipamentos.</value></data>
+  <data name="DemoExplanation" xml:space="preserve"><value>As leituras são fictícias. O modo de demonstração não consulta equipamentos.</value></data>
   <data name="EmptyMode" xml:space="preserve"><value>Nenhum coletor ativo foi configurado.</value></data>
   <data name="Language" xml:space="preserve"><value>Idioma</value></data>
   <data name="Printers" xml:space="preserve"><value>Impressoras</value></data>
@@ -49,4 +49,139 @@
   <data name="Application" xml:space="preserve"><value>Aplicativo</value></data>
   <data name="PrinterQueue" xml:space="preserve"><value>Fila de impressão</value></data>
   <data name="UnknownCategory" xml:space="preserve"><value>Outra</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Entrar</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Sair</value></data>
+  <data name="LoginName" xml:space="preserve"><value>Conta</value></data>
+  <data name="Password" xml:space="preserve"><value>Senha</value></data>
+  <data name="InvalidLogin" xml:space="preserve"><value>A conta ou senha não foi aceita.</value></data>
+  <data name="AccessDenied" xml:space="preserve"><value>Você não tem permissão para esta ação.</value></data>
+  <data name="Inventory" xml:space="preserve"><value>Inventário</value></data>
+  <data name="Maintenance" xml:space="preserve"><value>Manutenção</value></data>
+  <data name="Diagnostics" xml:space="preserve"><value>Diagnóstico</value></data>
+  <data name="Alerts" xml:space="preserve"><value>Alertas</value></data>
+  <data name="Responding" xml:space="preserve"><value>Coletor funcionando</value></data>
+  <data name="ViewDetails" xml:space="preserve"><value>Ver detalhes</value></data>
+  <data name="Filter" xml:space="preserve"><value>Filtrar</value></data>
+  <data name="Search" xml:space="preserve"><value>Buscar equipamentos</value></data>
+  <data name="All" xml:space="preserve"><value>Todos</value></data>
+  <data name="Sort" xml:space="preserve"><value>Ordenar</value></data>
+  <data name="Priority" xml:space="preserve"><value>Prioridade</value></data>
+  <data name="LocationSort" xml:space="preserve"><value>Localização</value></data>
+  <data name="Details" xml:space="preserve"><value>Detalhes do equipamento</value></data>
+  <data name="RecentAttempts" xml:space="preserve"><value>Tentativas recentes</value></data>
+  <data name="DeviceEvents" xml:space="preserve"><value>Eventos do equipamento</value></data>
+  <data name="NoEvents" xml:space="preserve"><value>Nenhum evento nesta tela.</value></data>
+  <data name="NoAttempts" xml:space="preserve"><value>Nenhuma tentativa registrada.</value></data>
+  <data name="Recovered" xml:space="preserve"><value>Recuperado</value></data>
+  <data name="Open" xml:space="preserve"><value>Aberto</value></data>
+  <data name="Collectors" xml:space="preserve"><value>Coletores</value></data>
+  <data name="ActiveAlerts" xml:space="preserve"><value>Alertas abertos</value></data>
+  <data name="Readiness" xml:space="preserve"><value>Disponibilidade dos coletores</value></data>
+  <data name="Config" xml:space="preserve"><value>Configuração</value></data>
+  <data name="AutoRefresh" xml:space="preserve"><value>Atualização automática a cada 30 segundos</value></data>
+  <data name="NoResults" xml:space="preserve"><value>Nenhum equipamento corresponde aos filtros.</value></data>
+  <data name="Retain" xml:space="preserve"><value>Retenção (dias)</value></data>
+  <data name="CurrentMode" xml:space="preserve"><value>Modo</value></data>
+  <data name="LiveMode" xml:space="preserve"><value>Coleta real</value></data>
+  <data name="CollectionDisabled" xml:space="preserve"><value>Coleta desativada</value></data>
+  <data name="CollectorRunning" xml:space="preserve"><value>Em execução</value></data>
+  <data name="CollectorAvailable" xml:space="preserve"><value>Última coleta concluída</value></data>
+  <data name="CollectorUnavailable" xml:space="preserve"><value>Coletor indisponível</value></data>
+  <data name="CollectorIdle" xml:space="preserve"><value>Aguardando primeira coleta</value></data>
+  <data name="Observed" xml:space="preserve"><value>Observado</value></data>
+  <data name="Event_AttemptFailed" xml:space="preserve"><value>Falha na tentativa de coleta</value></data>
+  <data name="Event_CollectionRecovered" xml:space="preserve"><value>Coleta restabelecida</value></data>
+  <data name="Event_DeviceRecovered" xml:space="preserve"><value>Condição do equipamento normalizada</value></data>
+  <data name="Event_AttentionObserved" xml:space="preserve"><value>Requer atenção</value></data>
+  <data name="Event_SuspectedReplacement" xml:space="preserve"><value>Possível troca antecipada</value></data>
+  <data name="Event_Suspected" xml:space="preserve"><value>Suspeita</value></data>
+  <data name="Event_Confirmed" xml:space="preserve"><value>Observação registrada</value></data>
+  <data name="Reason_Unknown" xml:space="preserve"><value>Motivo indisponível</value></data>
+  <data name="Reason_CollectionTimeout" xml:space="preserve"><value>Tempo de coleta excedido</value></data>
+  <data name="Reason_AccessDenied" xml:space="preserve"><value>Acesso de gerenciamento negado</value></data>
+  <data name="Reason_ProbeError" xml:space="preserve"><value>Falha na coleta</value></data>
+  <data name="Reason_TargetNotAllowed" xml:space="preserve"><value>Endereço fora da lista autorizada</value></data>
+  <data name="Reason_SupplyCritical" xml:space="preserve"><value>Nível de insumo crítico</value></data>
+  <data name="Reason_SupplyWarning" xml:space="preserve"><value>Nível de insumo baixo</value></data>
+  <data name="Reason_SupplyUnavailable" xml:space="preserve"><value>Sem leituras válidas de insumos</value></data>
+  <data name="Reason_NetworkUnreachable" xml:space="preserve"><value>Checagem de alcance indicou indisponibilidade</value></data>
+  <data name="Reason_SessionAbsent" xml:space="preserve"><value>Sessão esperada ausente</value></data>
+  <data name="Reason_ApplicationAbsent" xml:space="preserve"><value>Aplicativo esperado ausente</value></data>
+  <data name="Reason_PrinterQueueUnavailable" xml:space="preserve"><value>Fila de impressão esperada indisponível</value></data>
+  <data name="Supply_Cyan" xml:space="preserve"><value>Toner ciano</value></data>
+  <data name="Supply_Magenta" xml:space="preserve"><value>Toner magenta</value></data>
+  <data name="Supply_Yellow" xml:space="preserve"><value>Toner amarelo</value></data>
+  <data name="Supply_ImagingUnit" xml:space="preserve"><value>Unidade de Imagem</value></data>
+  <data name="ShowAddress" xml:space="preserve"><value>Endereço</value></data>
+  <data name="Address" xml:space="preserve"><value>Endereço</value></data>
+  <data name="TeamAccess" xml:space="preserve"><value>Acesso por conta autorizada</value></data>
+  <data name="ReadOnlySummary" xml:space="preserve"><value>Consulta. Edite as opções no host e reinicie para aplicá-las.</value></data>
+  <data name="LatestResult" xml:space="preserve"><value>Último resultado</value></data>
+  <data name="UnknownCheck" xml:space="preserve"><value>Sem observação</value></data>
+  <data name="Columns" xml:space="preserve"><value>Colunas visíveis</value></data>
+  <data name="Export" xml:space="preserve"><value>Exportar CSV</value></data>
+  <data name="TimezoneUtc" xml:space="preserve"><value>Horários em UTC</value></data>
+  <data name="HealthySummary" xml:space="preserve"><value>Normais</value></data>
+  <data name="StaleSummary" xml:space="preserve"><value>Dados antigos ou desconhecidos</value></data>
+  <data name="NoAlerts" xml:space="preserve"><value>Nenhum alerta nesta tela.</value></data>
+  <data name="Intervals" xml:space="preserve"><value>Intervalo de coleta (segundos)</value></data>
+  <data name="Timeout" xml:space="preserve"><value>Tempo limite (segundos)</value></data>
+  <data name="ConcurrentChecks" xml:space="preserve"><value>Consultas simultâneas por módulo</value></data>
+  <data name="Reason_NoSyntheticProfile" xml:space="preserve"><value>Sem perfil sintético</value></data>
+  <data name="RunFailed" xml:space="preserve"><value>Falha na coleta</value></data>
+  <data name="ProbeUnavailable" xml:space="preserve"><value>Coletor indisponível</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>Cancelado</value></data>
+  <data name="Descending" xml:space="preserve"><value>Decrescente</value></data>
+  <data name="Compact" xml:space="preserve"><value>Colunas compactas</value></data>
+  <data name="RefreshError" xml:space="preserve"><value>Não foi possível atualizar. Os últimos resultados exibidos continuam visíveis.</value></data>
+  <data name="Check_session" xml:space="preserve"><value>Sessão</value></data>
+  <data name="Check_application" xml:space="preserve"><value>Aplicativo</value></data>
+  <data name="Check_printerQueue" xml:space="preserve"><value>Fila de impressão</value></data>
+  <data name="Completed" xml:space="preserve"><value>Concluída</value></data>
+  <data name="Unobserved" xml:space="preserve"><value>Sem leitura</value></data>
+  <data name="Reason_InvalidTarget" xml:space="preserve"><value>Destino inválido</value></data>
+  <data name="Reason_SnmpNotConfigured" xml:space="preserve"><value>SNMP não configurado</value></data>
+  <data name="Reason_SnmpTableLimit" xml:space="preserve"><value>Limite da tabela SNMP excedido</value></data>
+  <data name="Reason_SnmpTimedOut" xml:space="preserve"><value>Tempo limite SNMP excedido</value></data>
+  <data name="Reason_SnmpAccessDenied" xml:space="preserve"><value>Acesso SNMP negado</value></data>
+  <data name="Reason_SnmpQueryError" xml:space="preserve"><value>Falha na consulta SNMP</value></data>
+  <data name="Reason_SupplyIdentityUnknown" xml:space="preserve"><value>Identidade do insumo não determinada</value></data>
+  <data name="Reason_PrinterMibUnsupported" xml:space="preserve"><value>MIB padrão de impressora indisponível</value></data>
+  <data name="Reason_SupplyReadingUnknown" xml:space="preserve"><value>Nível de insumo sem leitura</value></data>
+  <data name="Reason_SupplyLevelsObserved" xml:space="preserve"><value>Níveis de insumos observados</value></data>
+  <data name="Reason_StationProfileMissing" xml:space="preserve"><value>Sem perfil de checagem para esta categoria</value></data>
+  <data name="Reason_ReachabilityOnlyObserved" xml:space="preserve"><value>Resposta de rede observada</value></data>
+  <data name="Reason_NoReachabilityObservation" xml:space="preserve"><value>Sem observação de alcance</value></data>
+  <data name="Reason_WmiUnsupportedPlatform" xml:space="preserve"><value>WMI requer coletor Windows</value></data>
+  <data name="Reason_WmiHostUnavailable" xml:space="preserve"><value>Gerenciamento do Windows indisponível</value></data>
+  <data name="Reason_WmiQueryError" xml:space="preserve"><value>Falha na consulta WMI</value></data>
+  <data name="Reason_WmiInvalidResponse" xml:space="preserve"><value>Resposta WMI inválida</value></data>
+  <data name="Reason_WmiTimedOut" xml:space="preserve"><value>Tempo limite WMI excedido</value></data>
+  <data name="Reason_WmiAccessDenied" xml:space="preserve"><value>Acesso WMI negado</value></data>
+  <data name="Reason_WmiUnavailable" xml:space="preserve"><value>WMI indisponível</value></data>
+  <data name="Reason_SessionUnobservable" xml:space="preserve"><value>Estado da sessão indisponível</value></data>
+  <data name="Reason_SessionMissing" xml:space="preserve"><value>Sessão esperada ausente</value></data>
+  <data name="Reason_ExpectedProcessMissing" xml:space="preserve"><value>Processo esperado ausente</value></data>
+  <data name="Reason_PrinterQueueMissing" xml:space="preserve"><value>Fila esperada ausente</value></data>
+  <data name="Reason_PrinterQueueReportedOffline" xml:space="preserve"><value>Fila reportada como offline</value></data>
+  <data name="Reason_PrinterQueueReportedProblem" xml:space="preserve"><value>Fila reportou um problema</value></data>
+  <data name="Reason_PrinterQueueStatusUnknown" xml:space="preserve"><value>Situação da fila desconhecida</value></data>
+  <data name="Reason_StationInspectionPartial" xml:space="preserve"><value>Observação parcial da estação</value></data>
+  <data name="Reason_ExpectedComponentsObserved" xml:space="preserve"><value>Componentes esperados observados</value></data>
+  <data name="SettingsHelp" xml:space="preserve"><value>As alterações são salvas no JSON externo. Reinicie o FleetWatch para aplicá-las. Variáveis de ambiente e argumentos ainda têm prioridade.</value></data>
+  <data name="SettingsSaved" xml:space="preserve"><value>Configuração salva. Reinicie o FleetWatch para aplicá-la.</value></data>
+  <data name="SettingsInvalid" xml:space="preserve"><value>A configuração não foi salva. Confira os valores e as permissões do arquivo.</value></data>
+  <data name="SettingsConflict" xml:space="preserve"><value>O arquivo mudou. Revise os valores atuais antes de salvar novamente.</value></data>
+  <data name="SettingsExternal" xml:space="preserve"><value>Inicie o FleetWatch com um arquivo externo para editar estes parâmetros.</value></data>
+  <data name="WarningThreshold" xml:space="preserve"><value>Limite de alerta de insumo (%)</value></data>
+  <data name="CriticalThreshold" xml:space="preserve"><value>Limite crítico de insumo (%)</value></data>
+  <data name="SaveSettings" xml:space="preserve"><value>Salvar configuração</value></data>
+  <data name="Reachability" xml:space="preserve"><value>Última checagem de alcance</value></data>
+  <data name="Reachability_Reachable" xml:space="preserve"><value>Resposta observada</value></data>
+  <data name="Reachability_Unreachable" xml:space="preserve"><value>Rede reportou indisponibilidade</value></data>
+  <data name="Reachability_NoReply" xml:space="preserve"><value>Sem resposta</value></data>
+  <data name="Reachability_Unobserved" xml:space="preserve"><value>Sem observação</value></data>
+  <data name="Availability_Unavailable" xml:space="preserve"><value>Indisponível</value></data>
+  <data name="Availability_Unknown" xml:space="preserve"><value>Sem leitura</value></data>
+  <data name="Availability_Unsupported" xml:space="preserve"><value>Sem suporte</value></data>
 </root>

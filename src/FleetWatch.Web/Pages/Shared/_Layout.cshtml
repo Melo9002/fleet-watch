@@ -1,0 +1,76 @@
+@using System.Globalization
+@using FleetWatch.Web
+@using FleetWatch.Web.Branding
+@using FleetWatch.Web.Security
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UiText> Text
+@inject ResolvedBranding Branding
+@inject OperatorAccounts Accounts
+@{
+    var culture = CultureInfo.CurrentUICulture.Name;
+    var route = Context.Request.Path.Value ?? "/";
+    string CultureLink(string language)
+    {
+        var pairs = Context.Request.Query
+            .Where(pair => !pair.Key.Equals("culture", StringComparison.OrdinalIgnoreCase) &&
+                !pair.Key.Equals("ui-culture", StringComparison.OrdinalIgnoreCase))
+            .SelectMany(pair => pair.Value.Select(value => new KeyValuePair<string, string?>(pair.Key, value)))
+            .Concat([new("culture", language), new("ui-culture", language)]);
+        return route + Microsoft.AspNetCore.Http.QueryString.Create(pairs).ToUriComponent();
+    }
+}
+<!doctype html>
+<html lang="@culture">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] ?? Text["Product"].Value)</title>
+    <link rel="stylesheet" href="/fleetwatch.css" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body style="--accent: @Branding.AccentColor">
+    <header>
+        <a class="brand" href="/">
+            @if (Branding.Logo is not null)
+            {
+                <img src="/branding/logo" alt="" width="40" height="40" />
+            }
+            <strong>@Branding.DisplayName</strong>
+            @if (Branding.DisplayName != "FleetWatch")
+            {
+                <span>@Text["Product"]</span>
+            }
+        </a>
+        <nav aria-label="@Text["Product"]">
+            <a href="/Alerts">@Text["Alerts"]</a>
+            <a href="/Diagnostics">@Text["Diagnostics"]</a>
+            @if (User.IsInRole("Administrator"))
+            {
+                <a href="/Inventory">@Text["Inventory"]</a>
+                <a href="/Settings">@Text["Config"]</a>
+            }
+            @if (User.IsInRole("MaintenanceOperator"))
+            {
+                <a href="/Maintenance">@Text["Maintenance"]</a>
+            }
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form method="post" action="/Login?handler=SignOut">
+                    @Html.AntiForgeryToken()
+                    <button type="submit">@Text["SignOut"]</button>
+                </form>
+            }
+            else if (Accounts.HasAccounts)
+            {
+                <a href="/Login">@Text["SignIn"]</a>
+            }
+        </nav>
+        <nav aria-label="@Text["Language"]">
+            <a href="@CultureLink("en")" hreflang="en" lang="en" aria-current="@(culture == "en" ? "page" : null)">English</a>
+            <a href="@CultureLink("pt-BR")" hreflang="pt-BR" lang="pt-BR" aria-current="@(culture == "pt-BR" ? "page" : null)">Português (Brasil)</a>
+        </nav>
+    </header>
+    <main>@RenderBody()</main>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

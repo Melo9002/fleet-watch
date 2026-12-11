@@ -25,3 +25,9 @@ jobs:
       - run: dotnet build FleetWatch.slnx --configuration Release --no-restore
       - run: dotnet test FleetWatch.slnx --configuration Release --no-build
       - run: dotnet format FleetWatch.slnx --verify-no-changes --no-restore
+      - run: dotnet publish src/FleetWatch.Web --configuration Release --no-restore --output "$RUNNER_TEMP/fleetwatch-publish"
+        shell: bash
+      - name: Validate Windows deployment scripts with synthetic inputs
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\scripts\Test-FleetWatchService.ps1

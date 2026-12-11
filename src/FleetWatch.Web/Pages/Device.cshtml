@@ -1,0 +1,63 @@
+@page
+@using FleetWatch.Core.Monitoring
+@using FleetWatch.Web
+@using FleetWatch.Web.Pages
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UiText> Text
+@model DeviceModel
+@{
+    ViewData["Title"] = Text["Details"].Value;
+    var printer = Model.Device.Module == "printers";
+}
+<h1>@Model.Device.Name</h1>
+<p>@Model.Device.Address · @Model.Device.Location · @DisplayText.Get(Text, $"Category_{Model.Device.Category}", Model.Device.Category)</p>
+<h2>@Text["RecentAttempts"]</h2>
+@if (Model.History.Count == 0)
+{
+    <p>@Text["NoAttempts"]</p>
+}
+else
+{
+    <div class="table-container" tabindex="0" role="region" aria-label="@Text["RecentAttempts"]">
+        <table aria-label="@Text["RecentAttempts"]">
+            <thead><tr><th scope="col">@Text["Attempt"]</th><th scope="col">@Text["LatestResult"]</th><th scope="col">@Text["Health"]</th>
+                <th scope="col">@Text["Latency"]</th>
+                @if (printer)
+                {
+                    foreach (var supply in DisplayText.Supplies) { <th scope="col">@Text[$"Supply_{supply}"]</th> }
+                }
+                else
+                {
+                    foreach (var component in DisplayText.Components) { <th scope="col">@Text[$"Check_{component}"]</th> }
+                }
+            </tr></thead>
+            <tbody>
+            @foreach (var sample in Model.History)
+            {
+                <tr><th scope="row">@DisplayText.Time(sample.At)</th>
+                    <td>@Text[$"Attempt_{sample.Result.Outcome}"]</td>
+                    <td>@Text[$"Device_{sample.Result.Condition}"]<small>@(sample.Result.Reason is { } reason ? DisplayText.Get(Text, $"Reason_{reason}", Text["Reason_Unknown"]) : "—")</small></td>
+                    <td>@(sample.Result.LatencyMs is int ms ? $"{ms} ms" : "—")</td>
+                    @if (printer)
+                    {
+                        foreach (var supply in DisplayText.Supplies)
+                        {
+                            var percent = DisplayText.Level(sample.Result.Metrics, supply);
+                            <td>@(percent.HasValue ? $"{percent.Value}%" : "—")</td>
+                        }
+                    }
+                    else
+                    {
+                        foreach (var component in DisplayText.Components)
+                        {
+                            <td>@DisplayText.Get(Text, $"Component_{DisplayText.Component(sample.Result.Metrics, component)}", Text["UnknownCheck"])</td>
+                        }
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+<h2>@Text["DeviceEvents"]</h2>
+@await Html.PartialAsync("_EventList", Model.Events)

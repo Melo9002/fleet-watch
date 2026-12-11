@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Manutenção de estações</value></data>
+  <data name="Back" xml:space="preserve"><value>Visão geral do monitoramento</value></data>
+  <data name="Disabled" xml:space="preserve"><value>Os reinícios estão desativados. Os registros existentes continuam disponíveis abaixo.</value></data>
+  <data name="Synthetic" xml:space="preserve"><value>Modo sintético. Os pedidos de reinício só alteram o estado simulado da estação.</value></data>
+  <data name="Live" xml:space="preserve"><value>Modo Windows. Um pedido de reinício pode interromper o uso da estação selecionada.</value></data>
+  <data name="EmptyTargets" xml:space="preserve"><value>Nenhuma estação está apta para reinício.</value></data>
+  <data name="Select" xml:space="preserve"><value>Selecione uma estação</value></data>
+  <data name="Review" xml:space="preserve"><value>Revisar destino</value></data>
+  <data name="ConfirmHeading" xml:space="preserve"><value>Confirmar reinício</value></data>
+  <data name="ConfirmPrompt" xml:space="preserve"><value>Digite o nome da estação exatamente como aparece para confirmar.</value></data>
+  <data name="Confirm" xml:space="preserve"><value>Solicitar reinício</value></data>
+  <data name="Target" xml:space="preserve"><value>Destino</value></data>
+  <data name="Actor" xml:space="preserve"><value>Operador</value></data>
+  <data name="Mode" xml:space="preserve"><value>Modo</value></data>
+  <data name="State" xml:space="preserve"><value>Resultado</value></data>
+  <data name="RequestedAt" xml:space="preserve"><value>Solicitado em</value></data>
+  <data name="UpdatedAt" xml:space="preserve"><value>Atualizado em</value></data>
+  <data name="Details" xml:space="preserve"><value>Transições de auditoria</value></data>
+  <data name="Audit" xml:space="preserve"><value>Solicitações recentes</value></data>
+  <data name="EmptyAudit" xml:space="preserve"><value>Nenhuma solicitação de reinício registrada.</value></data>
+  <data name="RestartResult_Accepted" xml:space="preserve"><value>A solicitação foi registrada. Confira o resultado abaixo.</value></data>
+  <data name="RestartResult_Disabled" xml:space="preserve"><value>Os reinícios estão desativados.</value></data>
+  <data name="RestartResult_InvalidConfirmation" xml:space="preserve"><value>A confirmação estava incompleta, expirou ou não pôde ser validada. Revise a estação novamente.</value></data>
+  <data name="RestartResult_TargetUnavailable" xml:space="preserve"><value>A estação não está mais apta. Nenhuma solicitação foi enviada.</value></data>
+  <data name="RestartResult_CooldownOrDuplicate" xml:space="preserve"><value>Esta solicitação já foi usada ou a estação tem uma solicitação recente ou pendente.</value></data>
+  <data name="UnknownWarning" xml:space="preserve"><value>Uma solicitação pendente bloqueia outro reinício para esta estação até a análise de um administrador.</value></data>
+  <data name="RestartMode_Synthetic" xml:space="preserve"><value>Sintético</value></data>
+  <data name="RestartMode_Windows" xml:space="preserve"><value>Windows</value></data>
+  <data name="RestartStatus_Requested" xml:space="preserve"><value>Solicitado</value></data>
+  <data name="RestartStatus_Executed" xml:space="preserve"><value>Comando aceito; reinício sem verificação</value></data>
+  <data name="RestartStatus_Failed" xml:space="preserve"><value>Falha no envio</value></data>
+  <data name="RestartStatus_Verified" xml:space="preserve"><value>Verificado em simulação</value></data>
+  <data name="RestartStatus_OutcomeUnknown" xml:space="preserve"><value>Resultado do envio desconhecido</value></data>
+  <data name="PreviewUnavailable" xml:space="preserve"><value>Esta estação está indisponível para manutenção.</value></data>
+  <data name="NoActionAfterUnknown" xml:space="preserve"><value>Nenhuma nova tentativa será enviada automaticamente.</value></data>
+  <data name="Language" xml:space="preserve"><value>Idioma</value></data>
+  <data name="None" xml:space="preserve"><value>Escolha uma estação</value></data>
+</root>

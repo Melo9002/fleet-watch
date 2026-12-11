@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Inventory" xml:space="preserve"><value>Inventário</value></data>
+  <data name="Edit" xml:space="preserve"><value>Editar</value></data>
+  <data name="New" xml:space="preserve"><value>Adicionar equipamento</value></data>
+  <data name="Module" xml:space="preserve"><value>Módulo</value></data>
+  <data name="SelectModule" xml:space="preserve"><value>Selecione um módulo</value></data>
+  <data name="Printers" xml:space="preserve"><value>Impressoras</value></data>
+  <data name="Totems" xml:space="preserve"><value>Totens</value></data>
+  <data name="Category" xml:space="preserve"><value>Categoria</value></data>
+  <data name="Printer" xml:space="preserve"><value>Impressora</value></data>
+  <data name="Totem" xml:space="preserve"><value>Totem</value></data>
+  <data name="Panel" xml:space="preserve"><value>Painel</value></data>
+  <data name="Clock" xml:space="preserve"><value>Relógio</value></data>
+  <data name="Name" xml:space="preserve"><value>Nome do equipamento</value></data>
+  <data name="Address" xml:space="preserve"><value>Endereço IP</value></data>
+  <data name="Location" xml:space="preserve"><value>Local</value></data>
+  <data name="Save" xml:space="preserve"><value>Salvar</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="CsvTitle" xml:space="preserve"><value>Importar e exportar CSV</value></data>
+  <data name="CsvHelp" xml:space="preserve"><value>Importe até 500 equipamentos em um arquivo UTF-8 de até 512 KiB. IDs vazios são gerados. IDs repetidos ou existentes impedem toda a importação. Use estas colunas separadas por vírgula:</value></data>
+  <data name="CsvFile" xml:space="preserve"><value>Arquivo CSV do inventário</value></data>
+  <data name="Import" xml:space="preserve"><value>Importar CSV</value></data>
+  <data name="Export" xml:space="preserve"><value>Exportar todos os equipamentos em CSV</value></data>
+  <data name="Devices" xml:space="preserve"><value>Equipamentos</value></data>
+  <data name="Search" xml:space="preserve"><value>Buscar no inventário</value></data>
+  <data name="Empty" xml:space="preserve"><value>Nenhum equipamento encontrado nesta exibição.</value></data>
+  <data name="Actions" xml:space="preserve"><value>Ações</value></data>
+  <data name="EditDevice" xml:space="preserve"><value>Editar {0}</value></data>
+  <data name="Delete" xml:space="preserve"><value>Remover</value></data>
+  <data name="DeleteDevice" xml:space="preserve"><value>Remover {0}</value></data>
+  <data name="ConfirmDelete" xml:space="preserve"><value>Confirmar remoção</value></data>
+  <data name="ConfirmRequired" xml:space="preserve"><value>Confirme o equipamento selecionado antes de removê-lo.</value></data>
+  <data name="Created" xml:space="preserve"><value>Equipamento adicionado.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Equipamento salvo.</value></data>
+  <data name="Deleted" xml:space="preserve"><value>Equipamento removido do inventário.</value></data>
+  <data name="Imported" xml:space="preserve"><value>Inventário importado.</value></data>
+  <data name="DeviceMissing" xml:space="preserve"><value>Esse equipamento não existe mais.</value></data>
+  <data name="InvalidId" xml:space="preserve"><value>Use um ID de até 64 letras, números ou hífens.</value></data>
+  <data name="InvalidModule" xml:space="preserve"><value>Selecione um módulo de monitoramento compatível.</value></data>
+  <data name="InvalidCategory" xml:space="preserve"><value>Use uma categoria de até 32 letras, números ou hífens. Para impressoras, use a categoria printer.</value></data>
+  <data name="InvalidName" xml:space="preserve"><value>Informe um nome de 1 a 100 caracteres sem caracteres de controle.</value></data>
+  <data name="InvalidLocation" xml:space="preserve"><value>Informe um local de até 100 caracteres sem caracteres de controle.</value></data>
+  <data name="InvalidAddress" xml:space="preserve"><value>Informe um único endereço IP unicast. Intervalos, URLs, nomes de host e endereços de loopback são inválidos.</value></data>
+  <data name="CsvMissing" xml:space="preserve"><value>Selecione um arquivo CSV para importar.</value></data>
+  <data name="CsvSize" xml:space="preserve"><value>Selecione um arquivo CSV de até 512 KiB.</value></data>
+  <data name="CsvEncoding" xml:space="preserve"><value>Salve o CSV como UTF-8 e tente novamente.</value></data>
+  <data name="CsvHeader" xml:space="preserve"><value>O cabeçalho do CSV não corresponde às colunas listadas.</value></data>
+  <data name="CsvRows" xml:space="preserve"><value>O CSV pode conter até 500 equipamentos.</value></data>
+  <data name="CsvColumns" xml:space="preserve"><value>O registro precisa ter seis colunas.</value></data>
+  <data name="CsvEmpty" xml:space="preserve"><value>O CSV não contém equipamentos.</value></data>
+  <data name="CsvMalformed" xml:space="preserve"><value>O CSV contém aspas ou delimitadores inválidos.</value></data>
+  <data name="CsvRowError" xml:space="preserve"><value>Registro CSV {0}: {1}</value></data>
+  <data name="DuplicateId" xml:space="preserve"><value>Há um ID de equipamento duplicado. Nenhum equipamento foi importado.</value></data>
+  <data name="Category_printer" xml:space="preserve"><value>Impressora</value></data>
+  <data name="Category_totem" xml:space="preserve"><value>Totem</value></data>
+  <data name="Category_panel" xml:space="preserve"><value>Painel</value></data>
+  <data name="Category_clock" xml:space="preserve"><value>Relógio</value></data>
+  <data name="IdentityLocked" xml:space="preserve"><value>O endereço, a categoria e o módulo são fixos para este ID. Cadastre outro equipamento para alterá-los.</value></data>
+</root>

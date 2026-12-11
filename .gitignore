@@ -23,3 +23,6 @@ exports/
 *.pfx
 *.p12
 *.key
+*.pem
+*.db.lock
+*.pre-restore-*
