@@ -6,13 +6,15 @@
 
 Start FleetWatch with the default settings from the [quick start](../../README.md). Demo mode uses a dedicated SQLite database and never contacts a device. The overview has current, stale, and unknown readings for Printers and Totems. Check **PRN-DEMO-C** for critical toner, **PRN-DEMO-D** for a suspected replacement and its readings over time, **TOTEM-DEMO-C** for the missing session, and **PANEL-DEMO-A** for an inspection denied while a network reply is still observable. Diagnostics shows each module’s collection outcome and the initial synthetic totem collector outage. A later synthetic cycle replaces that collector summary.
 
-Search by inventory values, filter by module or observed condition, sort by priority or individual supply, toggle compact columns, and export the displayed result to CSV. The results region refreshes without changing the filter form, sort order, or language. Click a device for recent attempts, last observed metrics, and events. Alerts marks confirmed observations and recovered conditions separately from suspected replacement events.
+Search by IP, serial number, room, floor, model, or department. Click a printer column header to sort it, and click it again to reverse the order. Use the column controls to choose what to show. CSV export includes the identification fields even if some columns are hidden on screen. Refresh readings loads the latest stored data and leaves sorting and column preferences in place. Replacement log lists changes FleetWatch detected, with the previous and current levels where available and an audit based on the configured cutoff.
 
 To capture documentation screenshots, use a fresh demo data directory and photograph the overview, the filtered printer list, and the device detail. Use the language switch for equivalent screens. Never capture a live inventory, an authentication prompt with credentials, or deployment configuration.
 
+On Windows, publish the local build with `dotnet publish src/FleetWatch.Web -c Release -o data/local/app` and place your private configuration at `data/local/deployment.local.json`. Double-click `FleetWatch.cmd` for Start and open, Stop, Open panel, and Status. The panel listens at `http://127.0.0.1:5078`. Keep PC awake requests temporary sleep prevention until FleetWatch stops. This launcher runs in your Windows session. For automatic startup after reboot, use the Windows Service deployment.
+
 ## Printers
 
-The collector uses ICMP separately from bounded SNMPv2c Get/GetNext reads of the public Printer-MIB. It supports black, cyan, magenta, yellow, and imaging unit when the device exposes identifiable supplies. A measured 0% is different from unmeasured, unsupported, or unavailable data. Manufacturer-specific MIBs and SNMPv3 are outside this release. Review support and secure transport requirements before enabling v2c on any network.
+The collector uses ICMP separately from bounded SNMPv2c Get/GetNext reads of the public Printer-MIB. It supports black, cyan, magenta, and yellow toner and the imaging drum when the device exposes identifiable supplies. A measured 0% is different from unmeasured, unsupported, or unavailable data. Manufacturer-specific MIBs and SNMPv3 are outside this release. Review support and secure transport requirements before enabling v2c on any network.
 
 Thresholds are inclusive. The default warning is 15% and critical is 5%. A substantial jump to at least 80%, with at least 30 percentage points of increase from a prior level above the configured premature threshold, can be flagged for review. The rule needs consecutive valid observations with the same supply index and capacity and nondecreasing device uptime. A reset, missing baseline, or communications failure breaks the comparison. An event is a **suspected** replacement, with no claim about who changed the supply.
 
@@ -37,7 +39,7 @@ Copy [the full example](../../config/appsettings.example.json) to an access-cont
 | Monitoring:PrinterIntervalSeconds, TotemIntervalSeconds | Independent delay after each completed module cycle, 10–86,400 seconds. A long cycle does not overlap itself. |
 | Monitoring:TimeoutSeconds, ConcurrencyPerModule | Per-device deadline of 1–120 seconds and 1–16 concurrent checks per module. |
 | Monitoring:RetentionDays | 1–365 days. Old history and recovered alerts are pruned daily while retaining each device’s last attempt, last valid observation, and open alerts. |
-| Monitoring:PrematureReplacementAbove | Prior level must exceed this value, 0–69%. Default 15. |
+| Monitoring:PrematureReplacementAbove | The prior toner or imaging drum level must exceed this value, 0–69%. Default 15. Administrators can change it in Settings. Restart to apply. |
 | Protocols | SNMP port, supply thresholds, reachability and Windows timeouts, and category-keyed TotemProfiles. |
 | Operators:Administrator, MaintenanceOperator, Viewer | Each configured account needs a distinct Name and an ASP.NET Core PasswordHash. There are no default credentials. |
 

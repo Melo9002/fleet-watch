@@ -27,6 +27,8 @@ else
         <label>@Text["Freshness"] (s) <input name="Values.MaxAge" type="number" min="30" max="86400" value="@data.MaxAge" required /></label>
         <label>@Text["WarningThreshold"] <input name="Values.Warning" type="number" min="0" max="100" value="@data.Warning" required /></label>
         <label>@Text["CriticalThreshold"] <input name="Values.Critical" type="number" min="0" max="100" value="@data.Critical" required /></label>
+        <label>@Text["ReplacementThreshold"] <input name="Values.PrematureReplacementAbove" type="number" min="0" max="69" value="@data.PrematureReplacementAbove" required /></label>
+        <p>@Text["ReplacementThresholdHelp"]</p>
         <button type="submit">@Text["SaveSettings"]</button>
     </form>
 }

@@ -61,4 +61,14 @@
   <data name="Category_panel" xml:space="preserve"><value>Painel</value></data>
   <data name="Category_clock" xml:space="preserve"><value>Relógio</value></data>
   <data name="IdentityLocked" xml:space="preserve"><value>O endereço, a categoria e o módulo são fixos para este ID. Cadastre outro equipamento para alterá-los.</value></data>
+  <data name="AddressHelp" xml:space="preserve"><value>Se o IP da impressora for desconhecido, deixe o campo em branco e atribua o endereço depois.</value></data>
+  <data name="InvalidIdentification" xml:space="preserve"><value>Use até 100 caracteres por campo de identificação, sem caracteres de controle.</value></data>
+  <data name="CsvIdentification" xml:space="preserve"><value>Colunas opcionais no fim do cabeçalho:</value></data>
+  <data name="ImportResult" xml:space="preserve"><value>Importação concluída. Equipamentos adicionados: {0}. Equipamentos já cadastrados ignorados: {1}.</value></data>
+  <data name="ViewDashboard" xml:space="preserve"><value>Ver painel</value></data>
+  <data name="LegacyCsvHelp" xml:space="preserve"><value>Você também pode enviar o CSV antigo de impressoras com IP, número de série, sala, andar e modelo. Linhas com série ou IP já cadastrados são ignoradas. Impressoras com IP inválido são adicionadas sem endereço.</value></data>
+  <data name="UpdateBySerial" xml:space="preserve"><value>Atualizar impressoras existentes pelo número de série</value></data>
+  <data name="UpdateBySerialHelp" xml:space="preserve"><value>Use um CSV apenas com impressoras. Atualiza IP e dados de localização e preserva o histórico. Campos vazios mantêm o valor atual. Séries duplicadas e IPs de outras impressoras são ignorados. Para monitorar um IP novo, inclua-o na lista de IPs permitidos.</value></data>
+  <data name="SerialImportResult" xml:space="preserve"><value>Importação concluída. Adicionadas: {0}. Atualizadas: {1}. Sem alterações: {2}. Conflitos ignorados: {3}.</value></data>
+  <data name="PrinterUpdateOnly" xml:space="preserve"><value>Para atualizar pelo número de série, envie um CSV que contenha apenas impressoras.</value></data>
 </root>

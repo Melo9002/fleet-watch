@@ -1,16 +1,19 @@
 using System.Text;
 using FleetWatch.Core.Monitoring;
+using FleetWatch.Web.Collection.Protocols;
 using Microsoft.VisualBasic.FileIO;
 
 namespace FleetWatch.Web.Inventory;
 
-public sealed record InventoryImport(IReadOnlyList<InventoryDevice> Devices, string? Error = null, int? Row = null);
+public sealed record InventoryImport(IReadOnlyList<InventoryDevice> Devices, string? Error = null, int? Row = null,
+    bool LegacyPrinters = false);
 
 public static class InventoryCsv
 {
     public const int MaximumBytes = 512 * 1024;
     public const int MaximumRows = 500;
     private static readonly string[] Header = ["id", "module", "category", "name", "address", "location"];
+    private static readonly string[] FullHeader = [.. Header, "serial_number", "room", "floor", "model", "department"];
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
     public static async Task<InventoryImport> ReadAsync(Stream source, CancellationToken cancellationToken = default)
@@ -23,20 +26,29 @@ public static class InventoryCsv
         }
 
         string csv;
+        var windowsEncoding = false;
         try
         {
             csv = StrictUtf8.GetString(buffer, 0, length).TrimStart('\uFEFF');
         }
         catch (DecoderFallbackException)
         {
-            return new([], "CsvEncoding");
+            windowsEncoding = true;
+            csv = CodePagesEncodingProvider.Instance.GetEncoding(1252)!.GetString(buffer, 0, length);
         }
 
         using var parser = new TextFieldParser(new StringReader(csv)) { TrimWhiteSpace = false };
         parser.SetDelimiters(",");
         try
         {
-            if (parser.EndOfData || !Header.SequenceEqual(parser.ReadFields() ?? [], StringComparer.OrdinalIgnoreCase))
+            var header = parser.EndOfData ? [] : parser.ReadFields() ?? [];
+            var legacy = IsLegacyHeader(header);
+            if (windowsEncoding && !legacy)
+            {
+                return new([], "CsvEncoding");
+            }
+            var extended = FullHeader.SequenceEqual(header, StringComparer.OrdinalIgnoreCase);
+            if (!legacy && !extended && !Header.SequenceEqual(header, StringComparer.OrdinalIgnoreCase))
             {
                 return new([], "CsvHeader");
             }
@@ -53,20 +65,26 @@ public static class InventoryCsv
                 }
 
                 var values = parser.ReadFields() ?? [];
-                if (values.Length != Header.Length)
+                if (values.Length != header.Length)
                 {
                     return new([], "CsvColumns", row);
                 }
 
-                var error = InventoryValidation.Validate(new()
+                var draft = legacy ? LegacyPrinter(values) : new InventoryDraft
                 {
                     Id = values[0],
                     Module = values[1],
                     Category = values[2],
                     Name = UndoSpreadsheetEscape(values[3]),
                     Address = values[4],
-                    Location = UndoSpreadsheetEscape(values[5])
-                }, out var device);
+                    Location = UndoSpreadsheetEscape(values[5]),
+                    SerialNumber = extended ? UndoSpreadsheetEscape(values[6]) : null,
+                    Room = extended ? UndoSpreadsheetEscape(values[7]) : null,
+                    Floor = extended ? UndoSpreadsheetEscape(values[8]) : null,
+                    Model = extended ? UndoSpreadsheetEscape(values[9]) : null,
+                    Department = extended ? UndoSpreadsheetEscape(values[10]) : null
+                };
+                var error = InventoryValidation.Validate(draft, out var device);
                 if (device is null)
                 {
                     return new([], error, row);
@@ -80,12 +98,45 @@ public static class InventoryCsv
                 devices.Add(device);
             }
 
-            return devices.Count == 0 ? new([], "CsvEmpty") : new(devices);
+            return devices.Count == 0 ? new([], "CsvEmpty") : new(devices, LegacyPrinters: legacy);
         }
         catch (MalformedLineException)
         {
             return new([], "CsvMalformed");
         }
+    }
+
+    private static string NormalizeHeader(string value) => string.Concat(value.Normalize(NormalizationForm.FormD)
+        .Where(char.IsAsciiLetterOrDigit)).ToLowerInvariant();
+
+    private static bool IsLegacyHeader(string[] header)
+    {
+        if (header.Length is not (5 or 6))
+        {
+            return false;
+        }
+
+        var columns = header.Select(NormalizeHeader).ToArray();
+        return columns[0] == "ip" && columns[1] is "numerodeserie" or "nmerodesrie" &&
+            columns[2] is "salaarea" or "salarea" && columns[3] == "andar" &&
+            columns[4] == "modeloimpressora" && (columns.Length == 5 || columns[5] == "setor");
+    }
+
+    private static InventoryDraft LegacyPrinter(string[] values)
+    {
+        var model = values[4].Trim();
+        return new()
+        {
+            Module = "printers",
+            Category = "printer",
+            Name = model.Length == 0 ? values[1] : model,
+            Address = ProbeTarget.TryParse(values[0].Trim(), out var ip) ? ip.ToString() : "",
+            SerialNumber = values[1],
+            Room = values[2],
+            Floor = values[3],
+            Model = model,
+            Department = values.Length == 6 ? values[5] : null
+        };
     }
 
     public static async Task WriteAsync(Stream destination, IEnumerable<InventoryDevice> devices, CancellationToken cancellationToken = default)
@@ -94,10 +145,11 @@ public static class InventoryCsv
         {
             NewLine = "\r\n"
         };
-        await output.WriteLineAsync(string.Join(',', Header).AsMemory(), cancellationToken);
+        await output.WriteLineAsync(string.Join(',', FullHeader).AsMemory(), cancellationToken);
         foreach (var device in devices)
         {
-            string[] values = [device.Id, device.Module, device.Category, device.Name, device.Address, device.Location];
+            string[] values = [device.Id, device.Module, device.Category, device.Name, device.Address, device.Location,
+                device.SerialNumber, device.Room, device.Floor, device.Model, device.Department];
             await output.WriteLineAsync(string.Join(',', values.Select(EscapeField)).AsMemory(), cancellationToken);
         }
     }

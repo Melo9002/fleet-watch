@@ -1,0 +1,18 @@
+@using FleetWatch.Web
+@using FleetWatch.Web.Pages
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UiText> Text
+@model IndexModel
+
+<div id="overview-summary">
+    <dl class="summary">
+        <div data-tone="critical"><dt><span aria-hidden="true">🔴</span> @Text["CriticalSummary"]</dt><dd>@Model.Critical</dd></div>
+        <div data-tone="attention"><dt><span aria-hidden="true">🟠</span> @Text["Device_Attention"]</dt><dd>@Model.NeedsAttention</dd></div>
+        <div data-tone="healthy"><dt><span aria-hidden="true">🟢</span> @Text["HealthySummary"]</dt><dd>@Model.Healthy</dd></div>
+        <div data-tone="unknown"><dt><span aria-hidden="true">⚪</span> @Text["StaleSummary"]</dt><dd>@Model.StaleOrUnknown</dd></div>
+    </dl>
+    <div class="dashboard-meta">
+        <span>@Text["ShowingDevices", Model.Devices.Count, Model.TotalDevices]</span>
+        <span>@Text["LastCheck"]: @DisplayText.Time(Model.LastCheck)</span>
+    </div>
+</div>

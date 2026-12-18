@@ -13,6 +13,11 @@ public sealed class InventoryDraft
     public string? Name { get; set; }
     public string? Address { get; set; }
     public string? Location { get; set; }
+    public string? SerialNumber { get; set; }
+    public string? Room { get; set; }
+    public string? Floor { get; set; }
+    public string? Model { get; set; }
+    public string? Department { get; set; }
 
     public static InventoryDraft FromDevice(InventoryDevice device) => new()
     {
@@ -21,7 +26,12 @@ public sealed class InventoryDraft
         Category = device.Category,
         Name = device.Name,
         Address = device.Address,
-        Location = device.Location
+        Location = device.Location,
+        SerialNumber = device.SerialNumber,
+        Room = device.Room,
+        Floor = device.Floor,
+        Model = device.Model,
+        Department = device.Department
     };
 }
 
@@ -60,12 +70,31 @@ public static class InventoryValidation
             return "InvalidLocation";
         }
 
-        if (!ProbeTarget.TryParse(draft.Address?.Trim(), out var address))
+        var target = draft.Address?.Trim() ?? "";
+        if (ProbeTarget.TryParse(target, out var address))
+        {
+            target = address.ToString();
+        }
+        else if (target.Length != 0 || module != PrinterModule.Id)
         {
             return "InvalidAddress";
         }
 
-        device = new(string.IsNullOrEmpty(id) ? Guid.NewGuid().ToString("N") : id, module, category, name, address.ToString(), location);
+        string[] identification = [draft.SerialNumber?.Trim() ?? "", draft.Room?.Trim() ?? "", draft.Floor?.Trim() ?? "",
+            draft.Model?.Trim() ?? "", draft.Department?.Trim() ?? ""];
+        if (identification.Any(value => value.Length > 100 || value.Any(char.IsControl)))
+        {
+            return "InvalidIdentification";
+        }
+
+        device = new(string.IsNullOrEmpty(id) ? Guid.NewGuid().ToString("N") : id, module, category, name, target, location)
+        {
+            SerialNumber = identification[0],
+            Room = identification[1],
+            Floor = identification[2],
+            Model = identification[3],
+            Department = identification[4]
+        };
         return null;
     }
 

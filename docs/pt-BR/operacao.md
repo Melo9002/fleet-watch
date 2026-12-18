@@ -6,9 +6,11 @@
 
 Inicie o FleetWatch com a configuração padrão do [início rápido](../../README.pt-BR.md). A demonstração usa um banco SQLite próprio e não consulta equipamentos reais. A tela inicial mostra leituras atuais, desatualizadas e desconhecidas para impressoras e totens. Veja **PRN-DEMO-C** para toner crítico, **PRN-DEMO-D** para possível troca e leituras históricas, **TOTEM-DEMO-C** para sessão ausente e **PANEL-DEMO-A** para inspeção negada com resposta de rede. O Diagnóstico mostra o resultado de cada coletor e a falha inicial simulada do coletor de totens, substituída por uma coleta sintética posterior.
 
-Busque pelo cadastro, filtre por módulo ou condição, ordene por prioridade ou nível de insumo, use colunas compactas e exporte o resultado em CSV. A área de resultados é atualizada preservando a busca, a ordenação e o idioma. Clique em um equipamento para abrir tentativas, métricas observadas e eventos. Alertas separa observações registradas, recuperações e suspeitas de troca.
+Busque por IP, número de série, sala, andar, modelo ou setor. Clique no cabeçalho de uma coluna de impressoras para ordenar e clique novamente para inverter. Use as opções de coluna para escolher o que exibir. A exportação CSV inclui os campos de identificação mesmo quando ocultos na tela. Atualizar leituras carrega os dados mais recentes sem alterar a ordenação nem as colunas. Logs de Troca lista as possíveis trocas detectadas pelo FleetWatch, com os níveis anterior e atual quando disponíveis e o resultado da auditoria conforme o limite configurado.
 
 Para capturas da documentação, use uma pasta de dados sintética nova. Capture a tela inicial, a lista de impressoras filtrada e a ficha do equipamento nos dois idiomas. Evite mostrar inventário real, credenciais ou configuração privada.
+
+No Windows, publique a versão local com `dotnet publish src/FleetWatch.Web -c Release -o data/local/app` e salve a configuração privada em `data/local/deployment.local.json`. Abra `FleetWatch.cmd` para iniciar, parar, abrir o painel ou ver o status. O painel fica em `http://127.0.0.1:5078`. A opção Manter PC acordado suspende temporariamente o repouso automático até o FleetWatch parar. O aplicativo roda na sua sessão do Windows. Para iniciar automaticamente depois de reiniciar o computador, use a instalação como serviço do Windows.
 
 ## Impressoras
 
@@ -37,7 +39,7 @@ Copie [o exemplo completo](../../config/appsettings.example.json) para uma pasta
 | Monitoring:PrinterIntervalSeconds, TotemIntervalSeconds | De 10 a 86.400 segundos de espera após cada rodada do módulo. Uma rodada longa não se sobrepõe à próxima. |
 | Monitoring:TimeoutSeconds, ConcurrencyPerModule | Limite por equipamento de 1 a 120 segundos e 1 a 16 consultas simultâneas por módulo. |
 | Monitoring:RetentionDays | De 1 a 365 dias. O histórico antigo e alertas recuperados são limpos diariamente, mantendo a última tentativa, a última leitura válida e os alertas abertos. |
-| Monitoring:PrematureReplacementAbove | Nível anterior deve superar esse valor, de 0 a 69%. Padrão 15. |
+| Monitoring:PrematureReplacementAbove | O nível anterior do toner ou da unidade de imagem deve superar esse valor, de 0 a 69%. Padrão 15. Administradores podem alterá-lo em Configurações. Reinicie para aplicar. |
 | Protocols | Porta SNMP, limites de insumos e de tempo, e TotemProfiles por categoria. |
 | Operators:Administrator, MaintenanceOperator, Viewer | Cada conta tem Name distinto e PasswordHash do ASP.NET Core. Não há credenciais padrões. |
 

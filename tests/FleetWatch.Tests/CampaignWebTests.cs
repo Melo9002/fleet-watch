@@ -74,11 +74,13 @@ public sealed partial class CampaignWebTests
             ["Values.Retention"] = "30",
             ["Values.MaxAge"] = "180",
             ["Values.Warning"] = "15",
-            ["Values.Critical"] = "5"
+            ["Values.Critical"] = "5",
+            ["Values.PrematureReplacementAbove"] = "5"
         };
         using var updated = await client.PostAsync("/Settings", new FormUrlEncodedContent(fields));
         Assert.Equal(HttpStatusCode.Redirect, updated.StatusCode);
         Assert.Equal(90, new DeploymentSettingsFile(path).Read().PrinterInterval);
+        Assert.Equal(5, new DeploymentSettingsFile(path).Read().PrematureReplacementAbove);
         Assert.Contains("Example Lab", File.ReadAllText(path));
     }
 

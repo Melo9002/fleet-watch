@@ -189,6 +189,8 @@ app.MapGet("/branding/logo", (ResolvedBranding branding) => branding.Logo is { }
     ? Results.File(logo, "image/png")
     : Results.NotFound());
 app.MapGet("/health/live", () => Results.Ok(new { status = "running" })).AllowAnonymous();
+app.MapGet("/license", () => Results.File(Path.Combine(AppContext.BaseDirectory, "LICENSE"), "text/plain; charset=utf-8"))
+    .AllowAnonymous();
 app.MapGet("/health/ready", (MonitoringStore store, TimeProvider clock) =>
 {
     var runs = store.ReadCollectors();

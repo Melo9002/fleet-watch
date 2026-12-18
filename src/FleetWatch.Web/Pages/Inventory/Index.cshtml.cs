@@ -23,11 +23,23 @@ public sealed class IndexModel(SqliteInventory store, IStringLocalizer<Inventory
 
     [BindProperty]
     public IFormFile? Upload { get; set; }
+    [BindProperty]
+    public bool UpdateBySerial { get; set; }
 
     [TempData]
     public string? Feedback { get; set; }
+    [TempData]
+    public int? ImportedCount { get; set; }
+    [TempData]
+    public int? SkippedCount { get; set; }
+    [TempData]
+    public int? UpdatedCount { get; set; }
+    [TempData]
+    public int? ConflictCount { get; set; }
+    public string? ImportError { get; private set; }
 
     public bool Editing => !string.IsNullOrEmpty(Draft.Id);
+    public bool AddressLocked => Editing && Devices.Any(device => device.Id == Draft.Id && device.Address.Length > 0);
 
     public void OnGet(string? edit)
     {
@@ -84,28 +96,49 @@ public sealed class IndexModel(SqliteInventory store, IStringLocalizer<Inventory
     {
         if (Upload is null || Upload.Length == 0)
         {
-            return ShowError("CsvMissing");
+            return ShowImportError("CsvMissing");
         }
 
         if (Upload.Length > InventoryCsv.MaximumBytes)
         {
-            return ShowError("CsvSize");
+            return ShowImportError("CsvSize");
         }
 
         using var stream = Upload.OpenReadStream();
         var parsed = await InventoryCsv.ReadAsync(stream, cancellationToken);
         if (parsed.Error is { } error)
         {
-            return ShowError(error, parsed.Row);
+            return ShowImportError(error, parsed.Row);
         }
 
-        if (!store.InsertAll(parsed.Devices))
+        var count = parsed.Devices.Count;
+        if (UpdateBySerial)
         {
-            return ShowError("DuplicateId");
+            if (parsed.Devices.Any(device => device.Module != "printers"))
+            {
+                return ShowImportError("PrinterUpdateOnly");
+            }
+            var result = store.MergePrintersBySerial(parsed.Devices);
+            ImportedCount = result.Added;
+            UpdatedCount = result.Updated;
+            SkippedCount = result.Unchanged;
+            ConflictCount = result.Conflicts;
+        }
+        else if (parsed.LegacyPrinters)
+        {
+            ImportedCount = store.InsertNewPrinters(parsed.Devices);
+            SkippedCount = count - ImportedCount.Value;
+        }
+        else if (store.InsertAll(parsed.Devices))
+        {
+            ImportedCount = count;
+        }
+        else
+        {
+            return ShowImportError("DuplicateId");
         }
 
-        Feedback = "Imported";
-        return RedirectToPage();
+        return RedirectToPage(null, null, null, "inventory-transfer");
     }
 
     public async Task<IActionResult> OnGetExportAsync(CancellationToken cancellationToken)
@@ -116,9 +149,16 @@ public sealed class IndexModel(SqliteInventory store, IStringLocalizer<Inventory
         return new EmptyResult();
     }
 
-    private IActionResult ShowError(string error, int? row = null)
+    private IActionResult ShowImportError(string error, int? row = null)
     {
-        ModelState.AddModelError(string.Empty, row.HasValue ? text["CsvRowError", row.Value, text[error].Value] : text[error]);
+        ImportError = row.HasValue ? text["CsvRowError", row.Value, text[error].Value] : text[error];
+        LoadInventory();
+        return Page();
+    }
+
+    private IActionResult ShowError(string error)
+    {
+        ModelState.AddModelError(string.Empty, text[error]);
         LoadInventory();
         return Page();
     }

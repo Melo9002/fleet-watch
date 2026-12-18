@@ -1,0 +1,56 @@
+@using FleetWatch.Core.Monitoring
+@using FleetWatch.Storage
+@using FleetWatch.Web
+@using FleetWatch.Web.Pages
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<UiText> Text
+@model IReadOnlyList<(ReplacementLogEntry Entry, InventoryDevice? Device)>
+
+@if (Model.Count == 0)
+{
+    <p>@Text["NoReplacements"]</p>
+}
+else
+{
+    <div class="table-container" tabindex="0" role="region" aria-label="@Text["ReplacementLogTitle"]">
+        <table class="scan-table" aria-label="@Text["ReplacementLogTitle"]">
+            <thead><tr>
+                <th scope="col">@Text["ReplacementDate"]</th>
+                <th scope="col">@Text["PrinterIp"]</th>
+                <th scope="col">@Text["RoomArea"]</th>
+                <th scope="col">@Text["ReplacementSupply"]</th>
+                <th scope="col">@Text["PreviousLevel"]</th>
+                <th scope="col">@Text["CurrentLevel"]</th>
+                <th scope="col">@Text["ReplacementReview"]</th>
+            </tr></thead>
+            <tbody>
+                @foreach (var (entry, device) in Model)
+                {
+                    var before = DisplayText.Level(entry.PreviousMetrics, entry.Supply);
+                    var after = DisplayText.Level(entry.CurrentMetrics, entry.Supply);
+                    <tr>
+                        <td>@DisplayText.Time(entry.At)</td>
+                        <th scope="row">
+                        @if (device is not null)
+                        {
+                            <a href="/Device?id=@Uri.EscapeDataString(entry.DeviceId)#device-events">@(device.Address.Length == 0 ? device.Name : device.Address)</a>
+                        }
+                        else
+                        {
+                            @entry.DeviceId
+                        }
+                        </th>
+                        <td>@(device is null ? Text["Missing"].Value : IndexModel.RoomLabel(device))</td>
+                        <td>@Text[$"Supply_{entry.Supply}"]</td>
+                        <td>@(before is int previous ? $"{previous}%" : Text["Missing"].Value)</td>
+                        <td>@(after is int current ? $"{current}%" : Text["Missing"].Value)</td>
+                        <td><span class="pill" data-condition="@(entry.Premature ? "Attention" : "Healthy")">
+                            <span aria-hidden="true">@(entry.Premature ? "⚠️" : "✅")</span>
+                            @Text[entry.Premature ? "Event_SuspectedReplacement" : "Event_AcceptableReplacement"]
+                        </span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

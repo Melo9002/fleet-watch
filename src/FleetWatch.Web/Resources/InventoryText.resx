@@ -61,4 +61,14 @@
   <data name="Category_panel" xml:space="preserve"><value>Display panel</value></data>
   <data name="Category_clock" xml:space="preserve"><value>Clock</value></data>
   <data name="IdentityLocked" xml:space="preserve"><value>The address, category, and module are fixed for this device ID. Add a new device to change them.</value></data>
+  <data name="AddressHelp" xml:space="preserve"><value>For printers without a known IP address, leave this blank and assign the address later.</value></data>
+  <data name="InvalidIdentification" xml:space="preserve"><value>Use up to 100 characters per identification field and omit control characters.</value></data>
+  <data name="CsvIdentification" xml:space="preserve"><value>Optional columns at the end of the header:</value></data>
+  <data name="ImportResult" xml:space="preserve"><value>Import complete. Added {0} devices. Skipped {1} matching existing inventory.</value></data>
+  <data name="ViewDashboard" xml:space="preserve"><value>View dashboard</value></data>
+  <data name="LegacyCsvHelp" xml:space="preserve"><value>You can also upload the older printer CSV with IP, serial number, room, floor, and model. Matching serial numbers or IPs are skipped. Printers with invalid IPs are added without an address.</value></data>
+  <data name="UpdateBySerial" xml:space="preserve"><value>Update existing printers by serial number</value></data>
+  <data name="UpdateBySerialHelp" xml:space="preserve"><value>For a printer-only CSV. Updates the IP and location details while keeping device history. Empty fields keep existing values. Duplicate serials and IPs assigned to other printers are skipped. New IPs need to be allowlisted for live monitoring.</value></data>
+  <data name="SerialImportResult" xml:space="preserve"><value>Import complete. Added {0}, updated {1}, unchanged {2}, conflicts skipped {3}.</value></data>
+  <data name="PrinterUpdateOnly" xml:space="preserve"><value>To update by serial number, upload a CSV containing only printers.</value></data>
 </root>

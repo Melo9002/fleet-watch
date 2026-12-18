@@ -5,6 +5,9 @@ using Microsoft.Data.Sqlite;
 
 namespace FleetWatch.Storage;
 
+public sealed record ReplacementLogEntry(string DeviceId, DateTimeOffset At, bool Premature, string Supply,
+    JsonElement? PreviousMetrics, JsonElement? CurrentMetrics);
+
 public sealed class MonitoringStore(string databasePath)
 {
     private SqliteConnection Open()
@@ -97,7 +100,8 @@ public sealed class MonitoringStore(string databasePath)
     }
 
     public void Record(string deviceId, DateTimeOffset at, ProbeResult result,
-        Func<ProbeResult, ProbeResult, IEnumerable<string>>? suspectedReplacements = null, InventoryDevice? source = null)
+        Func<ProbeResult, ProbeResult, IEnumerable<string>>? suspectedReplacements = null, InventoryDevice? source = null,
+        Func<ProbeResult, ProbeResult, IEnumerable<string>>? acceptableReplacements = null)
     {
         if (result.Outcome != AttemptOutcome.Observed)
         {
@@ -149,11 +153,15 @@ public sealed class MonitoringStore(string databasePath)
         if (result.Outcome == AttemptOutcome.Observed)
         {
             UpdateAlerts(connection, transaction, deviceId, at, result, lastObservation?.Result);
-            if (previous?.Result.Outcome == AttemptOutcome.Observed && suspectedReplacements is not null)
+            if (previous?.Result.Outcome == AttemptOutcome.Observed)
             {
-                foreach (var supply in suspectedReplacements(previous.Result, result).Distinct(StringComparer.Ordinal))
+                foreach (var supply in (suspectedReplacements?.Invoke(previous.Result, result) ?? []).Distinct(StringComparer.Ordinal))
                 {
                     AddEvent(connection, transaction, deviceId, at, "SuspectedReplacement", supply, EventCertainty.Suspected);
+                }
+                foreach (var supply in (acceptableReplacements?.Invoke(previous.Result, result) ?? []).Distinct(StringComparer.Ordinal))
+                {
+                    AddEvent(connection, transaction, deviceId, at, "AcceptableReplacement", supply, EventCertainty.Suspected);
                 }
             }
         }
@@ -280,6 +288,58 @@ public sealed class MonitoringStore(string databasePath)
         }
 
         return result;
+    }
+
+    public IReadOnlyList<ReplacementLogEntry> ReadReplacementLog()
+    {
+        using var connection = Open();
+        using var command = Command(connection, null, """
+            SELECT e.device_id, e.at_ms, e.kind, e.detail, b.metrics, a.metrics
+            FROM fw_events e
+            LEFT JOIN fw_attempts a ON a.id = (
+                SELECT id FROM fw_attempts WHERE device_id=e.device_id AND at_ms=e.at_ms AND outcome=0
+                ORDER BY id DESC LIMIT 1)
+            LEFT JOIN fw_attempts b ON b.id = (
+                SELECT id FROM fw_attempts WHERE device_id=e.device_id AND
+                    (at_ms < a.at_ms OR (at_ms=a.at_ms AND id < a.id))
+                ORDER BY at_ms DESC, id DESC LIMIT 1)
+            WHERE e.kind IN ('SuspectedReplacement', 'AcceptableReplacement') AND e.detail IS NOT NULL
+            ORDER BY e.at_ms DESC, e.id DESC LIMIT 200
+            """);
+        using var reader = command.ExecuteReader();
+        var entries = new List<ReplacementLogEntry>();
+        while (reader.Read())
+        {
+            entries.Add(new(reader.GetString(0), At(reader, 1), reader.GetString(2) == "SuspectedReplacement",
+                reader.GetString(3), ReadMetrics(reader, 4), ReadMetrics(reader, 5)));
+        }
+        return entries;
+    }
+
+    private static JsonElement? ReadMetrics(SqliteDataReader reader, int index)
+    {
+        if (reader.IsDBNull(index))
+        {
+            return null;
+        }
+        using var document = JsonDocument.Parse(reader.GetString(index));
+        return document.RootElement.Clone();
+    }
+
+    public IReadOnlySet<string> ReadSuspectedReplacementDevices(DateTimeOffset since)
+    {
+        using var connection = Open();
+        using var command = Command(connection, null, """
+            SELECT DISTINCT device_id FROM fw_events
+            WHERE kind='SuspectedReplacement' AND at_ms >= $since
+            """, ("$since", since.ToUnixTimeMilliseconds()));
+        using var reader = command.ExecuteReader();
+        var devices = new HashSet<string>(StringComparer.Ordinal);
+        while (reader.Read())
+        {
+            devices.Add(reader.GetString(0));
+        }
+        return devices;
     }
 
     public IReadOnlyList<OperationalAlert> ReadAlerts()

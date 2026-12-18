@@ -7,7 +7,7 @@ using FleetWatch.Web.Collection.Protocols;
 namespace FleetWatch.Web.Configuration;
 
 public sealed record EditableSettings(string Revision, int PrinterInterval, int TotemInterval, int Timeout,
-    int Concurrency, int Retention, int MaxAge, int Warning, int Critical);
+    int Concurrency, int Retention, int MaxAge, int Warning, int Critical, int PrematureReplacementAbove);
 
 public sealed class DeploymentSettingsFile(string? path)
 {
@@ -26,7 +26,7 @@ public sealed class DeploymentSettingsFile(string? path)
             var application = FleetWatchSettings.Read(config);
             return new(revision, monitor.PrinterIntervalSeconds, monitor.TotemIntervalSeconds, monitor.TimeoutSeconds,
                 monitor.ConcurrencyPerModule, monitor.RetentionDays, application.StaleAfterSeconds,
-                protocols.SupplyWarningPercent, protocols.SupplyCriticalPercent);
+                protocols.SupplyWarningPercent, protocols.SupplyCriticalPercent, monitor.PrematureReplacementAbove);
         }
     }
 
@@ -49,6 +49,7 @@ public sealed class DeploymentSettingsFile(string? path)
             monitoring["TimeoutSeconds"] = edits.Timeout;
             monitoring["ConcurrencyPerModule"] = edits.Concurrency;
             monitoring["RetentionDays"] = edits.Retention;
+            monitoring["PrematureReplacementAbove"] = edits.PrematureReplacementAbove;
             protocols["SupplyWarningPercent"] = edits.Warning;
             protocols["SupplyCriticalPercent"] = edits.Critical;
             var config = Bind(document);

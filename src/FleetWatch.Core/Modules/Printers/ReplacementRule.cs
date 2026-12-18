@@ -5,7 +5,13 @@ namespace FleetWatch.Core.Modules.Printers;
 
 public static class ReplacementRule
 {
-    public static IEnumerable<string> SuspectedSupplies(ProbeResult previous, ProbeResult current, int prematureAbove = 15)
+    public static IEnumerable<string> SuspectedSupplies(ProbeResult previous, ProbeResult current, int prematureAbove = 15) =>
+        Candidates(previous, current).Where(item => item.Previous > prematureAbove).Select(item => item.Supply);
+
+    public static IEnumerable<string> AcceptableSupplies(ProbeResult previous, ProbeResult current, int prematureAbove) =>
+        Candidates(previous, current).Where(item => item.Previous <= prematureAbove).Select(item => item.Supply);
+
+    private static IEnumerable<(string Supply, long Previous)> Candidates(ProbeResult previous, ProbeResult current)
     {
         if (previous.Outcome != AttemptOutcome.Observed || current.Outcome != AttemptOutcome.Observed ||
             previous.Metrics is not { ValueKind: JsonValueKind.Object } before ||
@@ -32,9 +38,9 @@ public static class ReplacementRule
                 priorKey == key && priorId == instance && priorCapacity == capacity).Take(2).ToArray();
             if (previousMatches.Length == 1 &&
                 TrySupply(previousMatches[0], out _, out _, out _, out var oldPercent) &&
-                oldPercent > prematureAbove && percent >= 80 && percent - oldPercent >= 30)
+                percent >= 80 && percent - oldPercent >= 30)
             {
-                yield return key!;
+                yield return (key!, oldPercent);
             }
         }
     }

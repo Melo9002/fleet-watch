@@ -42,9 +42,36 @@ public sealed class InventoryTests
     }
 
     [Fact]
+    public async Task PrinterWithoutAddressCanBeImportedAndAssignedOneAddress()
+    {
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes($"{Header}\nalpha,printers,printer,Printer,,Example"));
+        var result = await InventoryCsv.ReadAsync(stream);
+        Assert.Null(result.Error);
+        var printer = Assert.Single(result.Devices);
+        Assert.Empty(printer.Address);
+
+        using var folder = new TemporaryDirectory();
+        var store = new SqliteInventory(folder.FilePath("inventory.db"));
+        store.Initialize([]);
+        Assert.True(store.InsertAll([printer]));
+        var assigned = printer with { Address = "192.0.2.5" };
+        Assert.True(store.Update(assigned));
+        Assert.False(store.Update(printer));
+        Assert.False(store.Update(printer with { Address = "192.0.2.6" }));
+        Assert.Equal(assigned, Assert.Single(store.ReadAll()));
+    }
+
+    [Fact]
     public async Task CsvRoundTripsQuotedUnicodeAndNeutralizesSpreadsheetFormulas()
     {
-        var device = new InventoryDevice("demo", "totems", "clock", "=SOMA(1,2)", "192.0.2.10", "'Ala, \"relógio\"");
+        var device = new InventoryDevice("demo", "printers", "printer", "=SOMA(1,2)", "192.0.2.10", "'Ala, \"relógio\"")
+        {
+            SerialNumber = "DEMO100",
+            Room = "Room 7",
+            Floor = "2",
+            Model = "Example Printer",
+            Department = "Information Technology"
+        };
         using var stream = new MemoryStream();
         await InventoryCsv.WriteAsync(stream, [device]);
         var content = stream.ToArray();

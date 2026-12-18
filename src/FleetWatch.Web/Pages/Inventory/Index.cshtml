@@ -2,6 +2,7 @@
 @using FleetWatch.Web
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<InventoryText> Text
+@inject IStringLocalizer<UiText> Ui
 @model FleetWatch.Web.Pages.Inventory.IndexModel
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @{
@@ -49,12 +50,18 @@
                 </p>
                 <p>
                     <label asp-for="Draft.Address">@Text["Address"]</label>
-                    <input asp-for="Draft.Address" maxlength="253" required readonly="@Model.Editing" />
+                    <input asp-for="Draft.Address" maxlength="253" readonly="@Model.AddressLocked" />
+                    <small>@Text["AddressHelp"]</small>
                 </p>
                 <p>
                     <label asp-for="Draft.Location">@Text["Location"]</label>
                     <input asp-for="Draft.Location" maxlength="100" />
                 </p>
+                <p><label asp-for="Draft.SerialNumber">@Ui["SerialNumber"]</label> <input asp-for="Draft.SerialNumber" maxlength="100" /></p>
+                <p><label asp-for="Draft.Room">@Ui["RoomArea"]</label> <input asp-for="Draft.Room" maxlength="100" /></p>
+                <p><label asp-for="Draft.Floor">@Ui["Floor"]</label> <input asp-for="Draft.Floor" maxlength="100" /></p>
+                <p><label asp-for="Draft.Model">@Ui["PrinterModel"]</label> <input asp-for="Draft.Model" maxlength="100" /></p>
+                <p><label asp-for="Draft.Department">@Ui["Department"]</label> <input asp-for="Draft.Department" maxlength="100" /></p>
                 <button type="submit">@Text["Save"]</button>
                 @if (Model.Editing)
                 {
@@ -64,10 +71,31 @@
         </section>
         <section aria-labelledby="inventory-transfer">
             <h2 id="inventory-transfer">@Text["CsvTitle"]</h2>
-            <p>@Text["CsvHelp"] <code>id,module,category,name,address,location</code></p>
-            <form method="post" asp-page-handler="Import" enctype="multipart/form-data">
+            @if (Model.ImportError is { } importError)
+            {
+                <p class="import-result" role="alert" data-condition="Failed">@importError</p>
+            }
+            @if (Model.ImportedCount is int imported)
+            {
+                <p class="import-result" role="status" data-condition="Healthy">
+                    @if (Model.UpdatedCount is int updated)
+                    {
+                        @Text["SerialImportResult", imported, updated, Model.SkippedCount ?? 0, Model.ConflictCount ?? 0]
+                    }
+                    else
+                    {
+                        @Text["ImportResult", imported, Model.SkippedCount ?? 0]
+                    }
+                    <a asp-page="/Index">@Text["ViewDashboard"]</a>
+                </p>
+            }
+            <p>@Text["CsvHelp"] <code>id,module,category,name,address,location</code> <small>@Text["CsvIdentification"] <code>serial_number,room,floor,model,department</code></small></p>
+            <p><small>@Text["LegacyCsvHelp"]</small></p>
+            <form method="post" asp-page-handler="Import" asp-fragment="inventory-transfer" enctype="multipart/form-data">
                 <label asp-for="Upload">@Text["CsvFile"]</label>
                 <input asp-for="Upload" accept=".csv,text/csv" required />
+                <label class="check"><input asp-for="UpdateBySerial" /> @Text["UpdateBySerial"]</label>
+                <p><small>@Text["UpdateBySerialHelp"]</small></p>
                 <button type="submit">@Text["Import"]</button>
             </form>
             <p><a asp-page-handler="Export">@Text["Export"]</a></p>

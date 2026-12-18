@@ -184,4 +184,43 @@
   <data name="Availability_Unavailable" xml:space="preserve"><value>Indisponível</value></data>
   <data name="Availability_Unknown" xml:space="preserve"><value>Sem leitura</value></data>
   <data name="Availability_Unsupported" xml:space="preserve"><value>Sem suporte</value></data>
+  <data name="NoReading" xml:space="preserve"><value>Sem leitura</value></data>
+  <data name="Reason_NoAddress" xml:space="preserve"><value>IP não informado</value></data>
+  <data name="ReplacementThreshold" xml:space="preserve"><value>Sinalizar possível troca acima de (%)</value></data>
+  <data name="ReplacementThresholdHelp" xml:space="preserve"><value>Vale para toner e unidade de imagem. Um nível anterior igual ou abaixo desse valor é aceitável.</value></data>
+  <data name="FleetOverview" xml:space="preserve"><value>Visão geral dos equipamentos</value></data>
+  <data name="CriticalSummary" xml:space="preserve"><value>Críticos</value></data>
+  <data name="ShowingDevices" xml:space="preserve"><value>Exibindo {0} de {1} equipamentos</value></data>
+  <data name="LastCheck" xml:space="preserve"><value>Última verificação</value></data>
+  <data name="SearchHint" xml:space="preserve"><value>Equipamento, local ou IP</value></data>
+  <data name="DisplayOptions" xml:space="preserve"><value>Opções de exibição</value></data>
+  <data name="ShowDetails" xml:space="preserve"><value>Mostrar detalhes da coleta</value></data>
+  <data name="ShowColor" xml:space="preserve"><value>Mostrar toner colorido</value></data>
+  <data name="PreviousReading" xml:space="preserve"><value>Exibindo leitura anterior</value></data>
+  <data name="RecentReplacement" xml:space="preserve"><value>Possível troca antecipada nos últimos 7 dias. Consulte os eventos do equipamento.</value></data>
+  <data name="DeveloperCredit" xml:space="preserve"><value>Desenvolvido por Blue9002</value></data>
+  <data name="LicenseMit" xml:space="preserve"><value>Licença MIT</value></data>
+  <data name="DashboardStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="PrinterIp" xml:space="preserve"><value>IP</value></data>
+  <data name="SerialNumber" xml:space="preserve"><value>Número de Série</value></data>
+  <data name="RoomArea" xml:space="preserve"><value>Sala / Área</value></data>
+  <data name="Floor" xml:space="preserve"><value>Andar</value></data>
+  <data name="PrinterModel" xml:space="preserve"><value>Modelo da Impressora</value></data>
+  <data name="Department" xml:space="preserve"><value>Setor</value></data>
+  <data name="ReplacementLog" xml:space="preserve"><value>Logs de Troca</value></data>
+  <data name="ReplacementLogTitle" xml:space="preserve"><value>Histórico de trocas de insumos</value></data>
+  <data name="RefreshNow" xml:space="preserve"><value>Atualizar leituras</value></data>
+  <data name="CloseDialog" xml:space="preserve"><value>Fechar</value></data>
+  <data name="LoadingLog" xml:space="preserve"><value>Carregando histórico…</value></data>
+  <data name="NoReplacements" xml:space="preserve"><value>O FleetWatch ainda não registrou trocas de insumos.</value></data>
+  <data name="ReplacementDate" xml:space="preserve"><value>Detectada em</value></data>
+  <data name="ReplacementSupply" xml:space="preserve"><value>Insumo</value></data>
+  <data name="PreviousLevel" xml:space="preserve"><value>Nível anterior</value></data>
+  <data name="CurrentLevel" xml:space="preserve"><value>Nível atual</value></data>
+  <data name="ReplacementReview" xml:space="preserve"><value>Auditoria</value></data>
+  <data name="Event_AcceptableReplacement" xml:space="preserve"><value>Dentro do limite</value></data>
+  <data name="Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="ThemeSystem" xml:space="preserve"><value>Sistema</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Claro</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Escuro</value></data>
 </root>

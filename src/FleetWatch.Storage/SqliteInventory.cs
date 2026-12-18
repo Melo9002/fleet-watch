@@ -3,8 +3,17 @@ using Microsoft.Data.Sqlite;
 
 namespace FleetWatch.Storage;
 
+public sealed record PrinterImportResult(int Added, int Updated, int Unchanged, int Conflicts);
+
 public sealed class SqliteInventory(string databasePath)
 {
+    private static readonly string[] IdentificationColumns = ["serial_number", "room", "floor", "model", "department"];
+    private const string InsertDevice = """
+        INSERT INTO devices (id, module, category, name, address, location, serial_number, room, floor, model, department)
+        SELECT $id, $module, $category, $name, $address, $location, $serial, $room, $floor, $model, $department
+        WHERE NOT EXISTS (SELECT 1 FROM retired_device_ids WHERE id=$id)
+        ON CONFLICT (id) DO NOTHING;
+        """;
     private SqliteConnection Open()
     {
         var connection = new SqliteConnection(new SqliteConnectionStringBuilder
@@ -42,25 +51,24 @@ public sealed class SqliteInventory(string databasePath)
             END;
             """;
         command.ExecuteNonQuery();
-        command.CommandText = """
-            INSERT INTO devices
-            SELECT $id, $module, $category, $name, $address, $location
-            WHERE NOT EXISTS (SELECT 1 FROM retired_device_ids WHERE id=$id)
-            ON CONFLICT (id) DO NOTHING;
-            """;
-        foreach (var field in new[] { "$id", "$module", "$category", "$name", "$address", "$location" })
+        command.CommandText = "PRAGMA table_info(devices);";
+        var columns = new HashSet<string>(StringComparer.Ordinal);
+        using (var reader = command.ExecuteReader())
         {
-            command.Parameters.Add(field, SqliteType.Text);
+            while (reader.Read())
+            {
+                columns.Add(reader.GetString(1));
+            }
         }
-
+        foreach (var column in IdentificationColumns.Where(column => !columns.Contains(column)))
+        {
+            command.CommandText = $"ALTER TABLE devices ADD COLUMN {column} TEXT NOT NULL DEFAULT '';";
+            command.ExecuteNonQuery();
+        }
+        command.CommandText = InsertDevice;
         foreach (var device in seed)
         {
-            command.Parameters["$id"].Value = device.Id;
-            command.Parameters["$module"].Value = device.Module;
-            command.Parameters["$category"].Value = device.Category;
-            command.Parameters["$name"].Value = device.Name;
-            command.Parameters["$address"].Value = device.Address;
-            command.Parameters["$location"].Value = device.Location;
+            BindDevice(command, device);
             command.ExecuteNonQuery();
         }
 
@@ -72,13 +80,32 @@ public sealed class SqliteInventory(string databasePath)
     public IEnumerable<InventoryDevice> ReadRows()
     {
         using var connection = Open();
+        foreach (var device in ReadRows(connection, null))
+        {
+            yield return device;
+        }
+    }
+
+    private static IEnumerable<InventoryDevice> ReadRows(SqliteConnection connection, SqliteTransaction? transaction)
+    {
         using var command = connection.CreateCommand();
-        command.CommandText = "SELECT id, module, category, name, address, location FROM devices ORDER BY module, name, id;";
+        command.Transaction = transaction;
+        command.CommandText = """
+            SELECT id, module, category, name, address, location, serial_number, room, floor, model, department
+            FROM devices ORDER BY module, name, id;
+            """;
         using var reader = command.ExecuteReader();
         while (reader.Read())
         {
             yield return new(reader.GetString(0), reader.GetString(1), reader.GetString(2),
-                reader.GetString(3), reader.GetString(4), reader.GetString(5));
+                reader.GetString(3), reader.GetString(4), reader.GetString(5))
+            {
+                SerialNumber = reader.GetString(6),
+                Room = reader.GetString(7),
+                Floor = reader.GetString(8),
+                Model = reader.GetString(9),
+                Department = reader.GetString(10)
+            };
         }
     }
 
@@ -88,12 +115,7 @@ public sealed class SqliteInventory(string databasePath)
         using var transaction = connection.BeginTransaction();
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
-        command.CommandText = """
-            INSERT INTO devices (id, module, category, name, address, location)
-            SELECT $id, $module, $category, $name, $address, $location
-            WHERE NOT EXISTS (SELECT 1 FROM retired_device_ids WHERE id=$id)
-            ON CONFLICT (id) DO NOTHING;
-            """;
+        command.CommandText = InsertDevice;
         foreach (var device in devices)
         {
             BindDevice(command, device);
@@ -107,17 +129,128 @@ public sealed class SqliteInventory(string databasePath)
         return true;
     }
 
+    public int InsertNewPrinters(IEnumerable<InventoryDevice> devices)
+    {
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            INSERT INTO devices (id, module, category, name, address, location, serial_number, room, floor, model, department)
+            SELECT $id, $module, $category, $name, $address, $location, $serial, $room, $floor, $model, $department
+            WHERE NOT EXISTS (SELECT 1 FROM retired_device_ids WHERE id=$id)
+              AND NOT EXISTS (
+                  SELECT 1 FROM devices WHERE module='printers' AND
+                    (($address<>'' AND address=$address) OR ($serial<>'' AND serial_number=$serial COLLATE NOCASE))
+              )
+            ON CONFLICT (id) DO NOTHING;
+            """;
+        var inserted = 0;
+        foreach (var device in devices)
+        {
+            BindDevice(command, device);
+            inserted += command.ExecuteNonQuery();
+        }
+        transaction.Commit();
+        return inserted;
+    }
+
     public bool Update(InventoryDevice device)
     {
         using var connection = Open();
         using var command = connection.CreateCommand();
         command.CommandText = """
-            UPDATE devices SET name=$name, location=$location
-            WHERE id=$id AND module=$module AND category=$category AND address=$address;
+            UPDATE devices SET name=$name, location=$location, address=$address, serial_number=$serial,
+              room=$room, floor=$floor, model=$model, department=$department
+            WHERE id=$id AND module=$module AND category=$category
+              AND (address=$address OR (module='printers' AND address=''));
             """;
         BindDevice(command, device);
         return command.ExecuteNonQuery() == 1;
     }
+
+    public PrinterImportResult MergePrintersBySerial(IReadOnlyList<InventoryDevice> devices)
+    {
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        var existing = ReadRows(connection, transaction).Where(device => device.Module == "printers").ToArray();
+        var bySerial = existing.Where(device => device.SerialNumber.Length > 0)
+            .ToLookup(device => device.SerialNumber, StringComparer.OrdinalIgnoreCase);
+        var byAddress = existing.Where(device => device.Address.Length > 0)
+            .ToLookup(device => device.Address, StringComparer.Ordinal);
+        var incomingSerials = devices.Where(device => device.SerialNumber.Length > 0)
+            .ToLookup(device => device.SerialNumber, StringComparer.OrdinalIgnoreCase);
+        var incomingAddresses = devices.Where(device => device.Address.Length > 0)
+            .ToLookup(device => device.Address, StringComparer.Ordinal);
+
+        using var insert = connection.CreateCommand();
+        insert.Transaction = transaction;
+        insert.CommandText = InsertDevice;
+        using var update = connection.CreateCommand();
+        update.Transaction = transaction;
+        update.CommandText = """
+            UPDATE devices SET address=$address, location=$location, room=$room, floor=$floor,
+              model=$model, department=$department WHERE id=$id;
+            """;
+        var added = 0;
+        var updated = 0;
+        var unchanged = 0;
+        var conflicts = 0;
+        foreach (var device in devices)
+        {
+            var matches = bySerial[device.SerialNumber];
+            if (device.Module != "printers" || matches.Count() > 1 ||
+                incomingSerials[device.SerialNumber].Count() > 1 || incomingAddresses[device.Address].Count() > 1)
+            {
+                conflicts++;
+                continue;
+            }
+
+            var prior = matches.SingleOrDefault();
+            if (byAddress[device.Address].Any(owner => owner.Id != prior?.Id))
+            {
+                conflicts++;
+                continue;
+            }
+
+            if (prior is null)
+            {
+                BindDevice(insert, device);
+                if (insert.ExecuteNonQuery() == 1)
+                {
+                    added++;
+                }
+                else
+                {
+                    conflicts++;
+                }
+                continue;
+            }
+
+            var merged = prior with
+            {
+                Address = PreferSupplied(device.Address, prior.Address),
+                Location = PreferSupplied(device.Location, prior.Location),
+                Room = PreferSupplied(device.Room, prior.Room),
+                Floor = PreferSupplied(device.Floor, prior.Floor),
+                Model = PreferSupplied(device.Model, prior.Model),
+                Department = PreferSupplied(device.Department, prior.Department)
+            };
+            if (merged == prior)
+            {
+                unchanged++;
+                continue;
+            }
+
+            BindDevice(update, merged);
+            update.ExecuteNonQuery();
+            updated++;
+        }
+        transaction.Commit();
+        return new(added, updated, unchanged, conflicts);
+    }
+
+    private static string PreferSupplied(string supplied, string existing) => supplied.Length == 0 ? existing : supplied;
 
     public bool Delete(string id)
     {
@@ -137,5 +270,10 @@ public sealed class SqliteInventory(string databasePath)
         command.Parameters.AddWithValue("$name", device.Name);
         command.Parameters.AddWithValue("$address", device.Address);
         command.Parameters.AddWithValue("$location", device.Location);
+        command.Parameters.AddWithValue("$serial", device.SerialNumber);
+        command.Parameters.AddWithValue("$room", device.Room);
+        command.Parameters.AddWithValue("$floor", device.Floor);
+        command.Parameters.AddWithValue("$model", device.Model);
+        command.Parameters.AddWithValue("$department", device.Department);
     }
 }

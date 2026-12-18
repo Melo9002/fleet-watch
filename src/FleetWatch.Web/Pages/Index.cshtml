@@ -7,13 +7,21 @@
 @{
     ViewData["Title"] = Text["Product"].Value;
 }
-<h1>@Text["Subtitle"]</h1>
 @if (Model.DemoMode)
 {
     <p class="notice"><strong>@Text["DemoMode"]</strong> · @Text["DemoExplanation"]</p>
 }
 <form class="filters" method="get">
-    <label>@Text["Search"] <input name="Query" value="@Model.Query" maxlength="100" /></label>
+    <label class="dashboard-search">@Text["Search"] <input type="search" name="Query" value="@Model.Query" maxlength="100" placeholder="@Text["SearchHint"]" /></label>
+    <div class="column-controls" role="group" aria-label="@Text["DisplayOptions"]">
+        @foreach (var column in IndexModel.PrinterColumns)
+        {
+            <label class="check"><input type="checkbox" data-toggle-column="@column.Key" checked /> @Text[column.Label]</label>
+        }
+        <label class="check"><input type="checkbox" data-toggle-column="Black" checked /> @Text["Supply_Black"]</label>
+        <label class="check"><input type="checkbox" name="Color" value="true" checked="@Model.ShowColor" data-apply-color /> @Text["ShowColor"]</label>
+        <label class="check"><input type="checkbox" data-toggle-column="ImagingUnit" checked /> @Text["Supply_ImagingUnit"]</label>
+    </div>
     <label>@Text["Category"]
         <select name="Module">
             <option value="">@Text["All"]</option>
@@ -21,7 +29,7 @@
             <option value="totems" selected="@(Model.Module == "totems")">@Text["Totems"]</option>
         </select>
     </label>
-    <label>@Text["Health"]
+    <label>@Text["DashboardStatus"]
         <select name="State">
             <option value="">@Text["All"]</option>
             <option value="attention" selected="@(Model.State == "attention")">@Text["Device_Attention"]</option>
@@ -35,22 +43,46 @@
             <option value="priority">@Text["Priority"]</option>
             <option value="name" selected="@(Model.Sort == "name")">@Text["Device"]</option>
             <option value="location" selected="@(Model.Sort == "location")">@Text["LocationSort"]</option>
+            @foreach (var column in IndexModel.PrinterColumns)
+            {
+                <option value="@column.Key" selected="@(Model.Sort == column.Key)">@Text[column.Label]</option>
+            }
             @foreach (var supply in DisplayText.Supplies)
             {
                 <option value="@supply" selected="@(Model.Sort == supply)">@Text[$"Supply_{supply}"]</option>
             }
         </select>
     </label>
-    <label class="check"><input type="checkbox" name="Descending" value="true" checked="@Model.Descending" /> @Text["Descending"]</label>
-    <label class="check"><input type="checkbox" name="Compact" value="true" checked="@Model.Compact" /> @Text["Compact"]</label>
-    <button type="submit">@Text["Filter"]</button>
-    <button type="submit" name="handler" value="Export">@Text["Export"]</button>
+    <div class="filter-actions">
+        <button class="primary-action" type="submit">@Text["Filter"]</button>
+        <a id="open-replacements" href="/?handler=ReplacementLog&amp;culture=@System.Globalization.CultureInfo.CurrentUICulture.Name"><span aria-hidden="true">📄</span> @Text["ReplacementLog"]</a>
+        <button id="refresh-now" type="button" hidden><span aria-hidden="true">🔄</span> @Text["RefreshNow"]</button>
+        <button type="submit" name="handler" value="Export"><span aria-hidden="true">⬇️</span> @Text["Export"]</button>
+    </div>
+    <details class="display-options">
+        <summary>@Text["DisplayOptions"]</summary>
+        <div>
+            <label class="check"><input type="checkbox" name="Descending" value="true" checked="@Model.Descending" /> @Text["Descending"]</label>
+            <label class="check"><input type="checkbox" name="Details" value="true" checked="@Model.ShowDetails" /> @Text["ShowDetails"]</label>
+            <label class="check"><input id="auto-refresh" type="checkbox" checked /> @Text["AutoRefresh"]</label>
+        </div>
+    </details>
 </form>
-<label class="check"><input id="auto-refresh" type="checkbox" checked /> @Text["AutoRefresh"]</label>
 <p id="refresh-warning" role="status" hidden>@Text["RefreshError"]</p>
+<div class="dashboard-heading"><h1>@Text["FleetOverview"]</h1></div>
+@await Html.PartialAsync("_DashboardSummary", Model)
 <div id="overview-results">
-    @await Html.PartialAsync("_Overview", Model)
+    @await Html.PartialAsync("_DashboardTables", Model)
 </div>
+<dialog id="replacement-dialog" class="replacement-log" aria-labelledby="replacement-log-title">
+    <header>
+        <h2 id="replacement-log-title">@Text["ReplacementLogTitle"]</h2>
+        <form method="dialog"><button type="submit">@Text["CloseDialog"]</button></form>
+    </header>
+    <div id="replacement-body" aria-live="polite"></div>
+    <template id="replacement-error">@Text["RefreshError"]</template>
+    <template id="replacement-loading">@Text["LoadingLog"]</template>
+</dialog>
 @section Scripts {
     <script src="/dashboard.js" defer></script>
 }

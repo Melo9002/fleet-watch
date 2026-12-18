@@ -20,7 +20,7 @@ else
         <li><strong>@Text[$"Event_{item.Kind}"]</strong> · @Text[$"Event_{item.Certainty}"]
             @if (item.Detail is { } detail)
             {
-                var label = item.Kind == "SuspectedReplacement" ? $"Supply_{detail}" : $"Reason_{detail}";
+                var label = item.Kind is "SuspectedReplacement" or "AcceptableReplacement" ? $"Supply_{detail}" : $"Reason_{detail}";
                 <span>· @DisplayText.Get(Text, label, Text["Reason_Unknown"])</span>
             }
             <small>@DisplayText.Time(item.At) ·

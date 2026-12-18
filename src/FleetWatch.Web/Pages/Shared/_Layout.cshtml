@@ -25,6 +25,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@(ViewData["Title"] ?? Text["Product"].Value)</title>
+    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/fleetwatch.css" />
     @await RenderSectionAsync("Head", required: false)
 </head>
@@ -68,9 +69,18 @@
         <nav aria-label="@Text["Language"]">
             <a href="@CultureLink("en")" hreflang="en" lang="en" aria-current="@(culture == "en" ? "page" : null)">English</a>
             <a href="@CultureLink("pt-BR")" hreflang="pt-BR" lang="pt-BR" aria-current="@(culture == "pt-BR" ? "page" : null)">Português (Brasil)</a>
+            <label class="theme-control" hidden>
+                @Text["Theme"]
+                <select id="theme-mode">
+                    <option value="system">@Text["ThemeSystem"]</option>
+                    <option value="light">@Text["ThemeLight"]</option>
+                    <option value="dark">@Text["ThemeDark"]</option>
+                </select>
+            </label>
         </nav>
     </header>
     <main>@RenderBody()</main>
+    <footer class="site-footer"><span>@Text["DeveloperCredit"]</span><span aria-hidden="true">·</span><a href="/license">@Text["LicenseMit"]</a></footer>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

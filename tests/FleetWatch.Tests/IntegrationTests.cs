@@ -44,6 +44,40 @@ public sealed class IntegrationTests
     }
 
     [Fact]
+    public async Task DashboardShowsReplacementWarningsAndKeepsOptionalColumnsOutOfTheDefaultView()
+    {
+        using var directory = new TemporaryDirectory();
+        using var factory = Configure(directory.Path, true);
+        using var client = factory.CreateClient();
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync("/?culture=en&Module=printers"));
+        Assert.Contains("/Device?id=demo-printer-replaced#device-events", page);
+        Assert.Contains("Suspected premature replacement in the past 7 days", page);
+        Assert.Contains("Black toner", page);
+        Assert.Contains("Imaging drum", page);
+        Assert.DoesNotContain("data-column=\"Cyan\"", page);
+        Assert.Contains("Serial number", page);
+        Assert.Contains("Room / area", page);
+        Assert.Contains("Printer model", page);
+        Assert.Contains("Developed by Blue9002", page);
+        Assert.Contains("MIT License", await client.GetStringAsync("/license"));
+
+        var partial = WebUtility.HtmlDecode(await client.GetStringAsync("/?handler=Panel&culture=en&Module=printers&Color=true&Details=true"));
+        Assert.Contains("id=\"overview-summary\"", partial);
+        Assert.Contains("id=\"overview-results\"", partial);
+        Assert.Contains("data-column=\"Cyan\"", partial);
+        Assert.Contains("/Device?id=demo-printer-replaced#device-events", partial);
+
+        var sorted = WebUtility.HtmlDecode(await client.GetStringAsync("/?Module=printers&Sort=Black&Descending=true"));
+        Assert.Contains("data-column=\"Black\" aria-sort=\"descending\"", sorted);
+
+        var log = WebUtility.HtmlDecode(await client.GetStringAsync("/?handler=ReplacementLog&culture=en"));
+        Assert.Contains("Possible premature replacement", log);
+        Assert.Contains("Previous level", log);
+        Assert.Contains("Current level", log);
+        Assert.Contains("92%", log);
+    }
+
+    [Fact]
     public async Task DemoOffCreatesSeparateEmptyInventoryAndUsesDefaultBranding()
     {
         using var directory = new TemporaryDirectory();

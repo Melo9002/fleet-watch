@@ -76,17 +76,21 @@ public sealed class CampaignPersistenceTests
     [Fact]
     public void SuspicionsRequireComparableMeasuredLevelsAndNoReset()
     {
-        ProbeResult Reading(int? value, int capacity, long uptime) => new(AttemptOutcome.Observed,
+        ProbeResult Reading(int? value, int capacity, long uptime, string supply = "Black") => new(AttemptOutcome.Observed,
             DeviceCondition.Healthy, Metrics: JsonSerializer.SerializeToElement(new
             {
                 uptimeTicks = uptime,
-                supplies = new[] { new { key = "Black", instanceId = "1", capacity, percent = value } }
+                supplies = new[] { new { key = supply, instanceId = "1", capacity, percent = value } }
             }));
         var earlier = Reading(35, 100, 200);
         Assert.Equal("Black", Assert.Single(ReplacementRule.SuspectedSupplies(earlier, Reading(90, 100, 210))));
         Assert.Empty(ReplacementRule.SuspectedSupplies(earlier, Reading(90, 100, 10)));
         Assert.Empty(ReplacementRule.SuspectedSupplies(earlier, Reading(90, 150, 210)));
         Assert.Empty(ReplacementRule.SuspectedSupplies(Reading(null, 100, 200), Reading(90, 100, 210)));
+        Assert.Empty(ReplacementRule.SuspectedSupplies(Reading(5, 100, 200), Reading(90, 100, 210), 5));
+        Assert.Equal("Black", Assert.Single(ReplacementRule.AcceptableSupplies(Reading(5, 100, 200), Reading(90, 100, 210), 5)));
+        Assert.Equal("ImagingUnit", Assert.Single(ReplacementRule.SuspectedSupplies(
+            Reading(6, 100, 200, "ImagingUnit"), Reading(90, 100, 210, "ImagingUnit"), 5)));
     }
 
     [Fact]

@@ -75,7 +75,9 @@ public sealed class CollectionRunner(SqliteInventory inventory, MonitoringStore 
                 cancellationToken.ThrowIfCancellationRequested();
                 store.Record(device.Id, timestamp, result, module == PrinterModule.Id
                     ? (prior, next) => ReplacementRule.SuspectedSupplies(prior, next, options.PrematureReplacementAbove)
-                    : null, device);
+                    : null, device, module == PrinterModule.Id
+                    ? (prior, next) => ReplacementRule.AcceptableSupplies(prior, next, options.PrematureReplacementAbove)
+                    : null);
                 if (result.Outcome == AttemptOutcome.Observed)
                 {
                     Interlocked.Increment(ref observed);
@@ -115,6 +117,11 @@ public sealed class CollectionRunner(SqliteInventory inventory, MonitoringStore 
         if (settings.DemoMode)
         {
             return demo.Sample(device, now);
+        }
+
+        if (device.Address.Length == 0)
+        {
+            return new(AttemptOutcome.Error, DeviceCondition.Unknown, "NoAddress");
         }
 
         if (!options.EnableLiveCollection || !allowed.Contains(device.Address))

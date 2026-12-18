@@ -3,6 +3,8 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.RegularExpressions;
+using FleetWatch.Core.Monitoring;
+using FleetWatch.Storage;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -92,6 +94,68 @@ public sealed partial class InventoryHttpTests
         using var removed = await Submit(client, "Delete", token, new() { ["id"] = "clock-a", ["confirmed"] = "true" });
         Assert.Equal(HttpStatusCode.Redirect, removed.StatusCode);
         Assert.DoesNotContain("Renamed clock", await client.GetStringAsync("/Inventory"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task LegacyPrinterUploadShowsCountsAndKeepsExistingPrinterOnRepeat()
+    {
+        using var folder = new TemporaryDirectory();
+        await using var factory = Configure(folder.Path);
+        using var client = Client(factory);
+        client.DefaultRequestHeaders.Add("X-Inventory-Test-Actor", "administrator");
+        var token = Token(await client.GetStringAsync("/Inventory"));
+
+        async Task<HttpResponseMessage> Upload(byte[] data, bool update = false)
+        {
+            using var form = new MultipartFormDataContent();
+            form.Add(new StringContent(token), "__RequestVerificationToken");
+            form.Add(new StringContent(update ? "true" : "false"), "UpdateBySerial");
+            form.Add(new ByteArrayContent(data), "Upload", "example.csv");
+            return await client.PostAsync("/Inventory?handler=Import", form);
+        }
+
+        var encoding = CodePagesEncodingProvider.Instance.GetEncoding(1252)!;
+        using var first = await Upload(encoding.GetBytes("IP,Número de Série,Sala / Área,Andar,Modelo Impressora\r\n" +
+            "pendente,TEST-001,Recepção,Térreo,Example model"));
+        Assert.Equal(HttpStatusCode.Redirect, first.StatusCode);
+        Assert.EndsWith("#inventory-transfer", first.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync("/Inventory"));
+        Assert.Contains("Added 1 devices", page, StringComparison.Ordinal);
+        Assert.Contains("Example model", page, StringComparison.Ordinal);
+
+        using var second = await Upload(encoding.GetBytes("IP,Número de Série,Sala / Área,Andar,Modelo Impressora\r\n" +
+            "192.0.2.48,test-001,Sala Nova,1,Other model"));
+        Assert.Equal(HttpStatusCode.Redirect, second.StatusCode);
+        var repeated = WebUtility.HtmlDecode(await client.GetStringAsync("/Inventory"));
+        Assert.Contains("Added 0 devices. Skipped 1", repeated, StringComparison.Ordinal);
+        Assert.DoesNotContain("Other model", repeated, StringComparison.Ordinal);
+
+        var store = factory.Services.GetRequiredService<SqliteInventory>();
+        var history = factory.Services.GetRequiredService<MonitoringStore>();
+        var original = Assert.Single(store.ReadAll());
+        history.Record(original.Id, DateTimeOffset.UtcNow, new ProbeResult(AttemptOutcome.Observed, DeviceCondition.Healthy));
+        using var update = await Upload(encoding.GetBytes("IP,Número de Série,Sala / Área,Andar,Modelo Impressora\r\n" +
+            "192.0.2.48,test-001,Sala Nova,,Example model\r\n" +
+            "192.0.2.49,TEST-002,Sala 2,1,Second model"), update: true);
+        Assert.Equal(HttpStatusCode.Redirect, update.StatusCode);
+        Assert.Contains("Added 1, updated 1, unchanged 0, conflicts skipped 0", await client.GetStringAsync("/Inventory"), StringComparison.Ordinal);
+        var updated = Assert.Single(store.ReadAll(), device => device.Id == original.Id);
+        Assert.Equal("192.0.2.48", updated.Address);
+        Assert.Equal("Sala Nova", updated.Room);
+        Assert.Equal(original.Floor, updated.Floor);
+        Assert.Single(history.ReadHistory(original.Id));
+
+        using var conflict = await Upload(encoding.GetBytes("IP,Número de Série,Sala / Área,Andar,Modelo Impressora\r\n" +
+            "192.0.2.49,TEST-001,Wrong room,1,Example model"), update: true);
+        Assert.Equal(HttpStatusCode.Redirect, conflict.StatusCode);
+        Assert.Contains("Added 0, updated 0, unchanged 0, conflicts skipped 1", await client.GetStringAsync("/Inventory"), StringComparison.Ordinal);
+        Assert.Equal(updated, Assert.Single(store.ReadAll(), device => device.Id == original.Id));
+
+        using var invalid = await Upload(Encoding.UTF8.GetBytes("unexpected,header\nalpha,beta"));
+        Assert.Equal(HttpStatusCode.OK, invalid.StatusCode);
+        var rejected = await invalid.Content.ReadAsStringAsync();
+        Assert.Contains("class=\"import-result\" role=\"alert\"", rejected, StringComparison.Ordinal);
+        Assert.Contains("CSV header does not match", rejected, StringComparison.Ordinal);
     }
 
     private static WebApplicationFactory<Program> Configure(string path) =>
