@@ -12,6 +12,8 @@ To capture documentation screenshots, use a fresh demo data directory and photog
 
 On Windows, publish the local build with `dotnet publish src/FleetWatch.Web -c Release -o data/local/app` and place your private configuration at `data/local/deployment.local.json`. Double-click `FleetWatch.cmd` for Start and open, Stop, Open panel, and Status. The panel listens at `http://127.0.0.1:5078`. Keep PC awake requests temporary sleep prevention until FleetWatch stops. This launcher runs in your Windows session. For automatic startup after reboot, use the Windows Service deployment.
 
+On another PC or Windows account, use option 8 in `FleetWatch.cmd` to enter the SNMP read community and optionally save the current FleetWatch operator password for the launcher. Windows protects these local credential files for the account that creates them. Set `FleetWatch:DataDirectory` in the deployment JSON to the absolute path of the inventory and history folder on the new PC, then start FleetWatch.
+
 ## Printers
 
 The collector uses ICMP separately from bounded SNMPv2c Get/GetNext reads of the public Printer-MIB. It supports black, cyan, magenta, and yellow toner and the imaging drum when the device exposes identifiable supplies. A measured 0% is different from unmeasured, unsupported, or unavailable data. Manufacturer-specific MIBs and SNMPv3 are outside this release. Review support and secure transport requirements before enabling v2c on any network.

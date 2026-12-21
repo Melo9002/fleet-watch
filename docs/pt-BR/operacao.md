@@ -12,6 +12,8 @@ Para capturas da documentação, use uma pasta de dados sintética nova. Capture
 
 No Windows, publique a versão local com `dotnet publish src/FleetWatch.Web -c Release -o data/local/app` e salve a configuração privada em `data/local/deployment.local.json`. Abra `FleetWatch.cmd` para iniciar, parar, abrir o painel ou ver o status. O painel fica em `http://127.0.0.1:5078`. A opção Manter PC acordado suspende temporariamente o repouso automático até o FleetWatch parar. O aplicativo roda na sua sessão do Windows. Para iniciar automaticamente depois de reiniciar o computador, use a instalação como serviço do Windows.
 
+Em outro computador ou outra conta do Windows, use a opção 8 do `FleetWatch.cmd` para cadastrar a comunidade SNMP de leitura. Se quiser, também salve no iniciador a senha atual do operador do FleetWatch. O Windows protege esses arquivos locais de credenciais para a conta que os criou. Em `FleetWatch:DataDirectory`, no JSON de implantação, informe o caminho absoluto da pasta de inventário e histórico no novo computador e inicie o FleetWatch.
+
 ## Impressoras
 
 O coletor usa ICMP separadamente de consultas limitadas SNMPv2c Get/GetNext à Printer-MIB pública. Identifica preto, ciano, magenta, amarelo e Unidade de Imagem quando o equipamento os expõe. Um 0% medido é diferente de um insumo sem leitura, sem suporte ou indisponível. MIBs proprietárias e SNMPv3 ficam fora desta versão. Avalie suporte e requisitos de transporte antes de habilitar v2c na rede.

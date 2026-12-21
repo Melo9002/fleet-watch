@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [ValidateSet('Menu', 'Start', 'Stop', 'Open', 'Status', 'Login', 'CopyPassword', 'KeepAwake', 'HoldAwake')]
+    [ValidateSet('Menu', 'Start', 'Stop', 'Open', 'Status', 'Login', 'CopyPassword', 'KeepAwake', 'HoldAwake', 'SetCredentials')]
     [string]$Action = 'Menu',
     [string]$ProfileDirectory,
     [switch]$NoBrowser
@@ -58,6 +58,47 @@ function Request-Awake([System.Diagnostics.Process]$Process) {
     }
 }
 
+function Read-LocalSecret([string]$FileName) {
+    $path = Join-Path $directory $FileName
+    if (!(Test-Path -LiteralPath $path -PathType Leaf)) {
+        throw "Missing $FileName. Use option 8 / Use a opcao 8 para cadastrar a credencial."
+    }
+    $protected = (Get-Content -LiteralPath $path -Raw).Trim()
+    try {
+        ConvertTo-SecureString -String $protected -ErrorAction Stop
+    }
+    catch {
+        throw "Windows could not open $FileName for this user. Use option 8 to enter it on this PC / Use a opcao 8 para cadastrar a credencial neste PC."
+    }
+}
+
+function Set-LocalSecret([string]$FileName, [string]$Prompt) {
+    $value = Read-Host -Prompt $Prompt -AsSecureString
+    try {
+        if ($value.Length -eq 0) { return }
+        $path = Join-Path $directory $FileName
+        $pending = Join-Path $directory ('.credential-' + [guid]::NewGuid().ToString('N'))
+        try {
+            [IO.File]::WriteAllText($pending, (ConvertFrom-SecureString -SecureString $value))
+            if ([IO.File]::Exists($path)) {
+                $backup = $pending + '.previous'
+                [IO.File]::Replace($pending, $path, $backup)
+                [IO.File]::Delete($backup)
+            }
+            else {
+                [IO.File]::Move($pending, $path)
+            }
+        }
+        finally {
+            if ([IO.File]::Exists($pending)) { [IO.File]::Delete($pending) }
+        }
+        Write-Host "Saved on this PC / Salvo neste PC: $FileName"
+    }
+    finally {
+        $value.Dispose()
+    }
+}
+
 function Invoke-Action([string]$Choice) {
     $process = Get-OwnedProcess
     switch ($Choice) {
@@ -78,8 +119,7 @@ function Invoke-Action([string]$Choice) {
             Write-Host 'Stopped / Parado.'
         }
         { $_ -in 'Login', 'CopyPassword' } {
-            $secret = Get-Content -LiteralPath (Join-Path $directory 'login.secret') -Raw
-            $credential = [pscredential]::new('operator', (ConvertTo-SecureString $secret.Trim()))
+            $credential = [pscredential]::new('operator', (Read-LocalSecret 'login.secret'))
             Write-Host ('Username / Usuario: ' + $credential.UserName)
             $password = $credential.GetNetworkCredential().Password
             if ($Choice -eq 'CopyPassword') {
@@ -92,6 +132,15 @@ function Invoke-Action([string]$Choice) {
             else {
                 Write-Host ('Password / Senha: ' + $password)
             }
+        }
+        'SetCredentials' {
+            if (!(Test-Path -LiteralPath $config -PathType Leaf)) {
+                throw 'Set up deployment.local.json first / Configure deployment.local.json primeiro.'
+            }
+            Write-Host 'Leave a field blank to skip it / Deixe em branco para pular.'
+            Set-LocalSecret 'snmp.secret' 'SNMP read community / Comunidade SNMP de leitura'
+            Set-LocalSecret 'login.secret' 'Current FleetWatch operator password / Senha atual do operador do FleetWatch'
+            if ($process) { Write-Host 'Restart FleetWatch to apply SNMP changes / Reinicie o FleetWatch para aplicar alteracoes de SNMP.' }
         }
         'KeepAwake' {
             if (!$process) { throw 'Start FleetWatch first / Inicie o FleetWatch primeiro.' }
@@ -111,9 +160,8 @@ function Invoke-Action([string]$Choice) {
                 try {
                     $secretPath = Join-Path $directory 'snmp.secret'
                     if (Test-Path -LiteralPath $secretPath -PathType Leaf) {
-                        $protected = (Get-Content -LiteralPath $secretPath -Raw).Trim()
                         $env:FLEETWATCH_SNMP_COMMUNITY = [pscredential]::new('snmp',
-                            (ConvertTo-SecureString $protected)).GetNetworkCredential().Password
+                            (Read-LocalSecret 'snmp.secret')).GetNetworkCredential().Password
                     }
                     $launch = @{
                         FilePath = $binary
@@ -181,11 +229,12 @@ do {
     Write-Host '5. Show local login / Mostrar login local'
     Write-Host '6. Keep PC awake / Manter PC acordado'
     Write-Host '7. Copy password / Copiar senha'
+    Write-Host '8. Set credentials on this PC / Cadastrar credenciais neste PC'
     Write-Host '0. Exit / Sair'
     $choice = Read-Host 'Option / Opcao'
     $choices = @{
         '1' = 'Start'; '2' = 'Stop'; '3' = 'Open'; '4' = 'Status'
-        '5' = 'Login'; '6' = 'KeepAwake'; '7' = 'CopyPassword'
+        '5' = 'Login'; '6' = 'KeepAwake'; '7' = 'CopyPassword'; '8' = 'SetCredentials'
     }
     if ($choices.ContainsKey($choice)) {
         try { Invoke-Locked $choices[$choice] }
