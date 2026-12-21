@@ -6,6 +6,10 @@ O FleetWatch é uma plataforma leve, modular e auto-hospedada para equipes de TI
 
 O FleetWatch inclui consultas ICMP/SNMP de impressoras e inspeção de estações Windows, inventário e histórico persistentes, painel operacional e administração por função. A demonstração padrão usa os dois módulos sem consultar equipamentos reais. A instalação como serviço está disponível por script. A validação com hardware real e com a identidade de serviço prevista ainda exige um piloto autorizado.
 
+## Versão portátil para Windows x64
+
+Abra `FleetWatch.cmd` dentro de **FleetWatch-Portable**. O painel abre automaticamente. Mantenha a janela do servidor aberta. Use `Stop-FleetWatch.cmd` para parar antes de copiar a pasta inteira para um PC confiável. Para gerar ou atualizar essa pasta a partir do código, execute `Build-Portable.cmd` com o SDK do .NET 10. [Dados e credenciais](docs/pt-BR/operacao.md#transferir-o-painel-local-windows-x64).
+
 ## Início rápido
 
 Instale o Git e o [.NET 10 SDK](https://learn.microsoft.com/pt-br/dotnet/core/install/windows). O global.json fixa a faixa 10.0.4xx do SDK.

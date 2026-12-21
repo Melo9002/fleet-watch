@@ -5,6 +5,7 @@ using System.Xml.Linq;
 using FleetWatch.Web.Configuration;
 using FleetWatch.Web.Security;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -85,6 +86,32 @@ public sealed partial class CampaignWebTests
     }
 
     [Fact]
+    public async Task LocalDashboardOpensWithoutAnAccountAndRejectsNetworkRequests()
+    {
+        using var data = new TemporaryDirectory();
+        await using var factory = CreateHost(data.Path, localDashboard: true);
+        Task<HttpContext> Request(string path, IPAddress remote, string host = "127.0.0.1", string method = "GET") =>
+            factory.Server.SendAsync(context =>
+            {
+                context.Connection.RemoteIpAddress = remote;
+                context.Request.Host = new HostString(host);
+                context.Request.Method = method;
+                context.Request.Path = path;
+            });
+
+        Assert.Equal(200, (await Request("/", IPAddress.Loopback)).Response.StatusCode);
+        Assert.Equal(200, (await Request("/Inventory", IPAddress.Loopback)).Response.StatusCode);
+        Assert.Equal(200, (await Request("/Settings", IPAddress.IPv6Loopback, "localhost")).Response.StatusCode);
+        Assert.Equal(403, (await Request("/Maintenance", IPAddress.Loopback)).Response.StatusCode);
+        Assert.Equal(400, (await Request("/Inventory", IPAddress.Loopback, method: "POST")).Response.StatusCode);
+        Assert.Equal(403, (await Request("/health/live", IPAddress.Parse("192.0.2.10"))).Response.StatusCode);
+        Assert.Equal(403, (await Request("/", IPAddress.Loopback, "example.test")).Response.StatusCode);
+        var login = await Request("/Login", IPAddress.Loopback);
+        Assert.Equal(302, login.Response.StatusCode);
+        Assert.Equal("/", login.Response.Headers.Location.ToString());
+    }
+
+    [Fact]
     public void EveryResourceSetHasEquivalentNonEmptyPortugueseKeys()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
@@ -140,14 +167,18 @@ public sealed partial class CampaignWebTests
     [GeneratedRegex("<input[^>]*name=\"([^\"]+)\"[^>]*value=\"([^\"]*)\"[^>]*>")]
     private static partial Regex InputFields();
 
-    private static WebApplicationFactory<Program> CreateHost(string data, string? config = null, string? hash = null) =>
+    private static WebApplicationFactory<Program> CreateHost(string data, string? config = null, string? hash = null,
+        bool localDashboard = false) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.ConfigureAppConfiguration((_, configuration) =>
                 configuration.AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     ["FleetWatch:DataDirectory"] = data,
-                    ["FleetWatch:DemoMode"] = "true",
+                    ["FleetWatch:DemoMode"] = (!localDashboard).ToString(),
+                    ["FleetWatch:LocalDashboard"] = localDashboard.ToString(),
+                    ["FleetWatch:Monitoring:EnableLiveCollection"] = localDashboard.ToString(),
+                    ["FleetWatch:Monitoring:AllowedAddresses:0"] = "192.0.2.10",
                     ["FleetWatch:Operators:Administrator:Name"] = "synthetic-admin",
                     ["FleetWatch:Operators:Administrator:PasswordHash"] = hash
                 }));

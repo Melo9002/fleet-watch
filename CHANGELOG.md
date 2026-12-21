@@ -2,6 +2,15 @@
 
 ## Unreleased — MVP campaign
 
+- Added administrator confirmation to remove all printers while preserving totems and stored monitoring history.
+- Adicionada confirmação administrativa para remover todas as impressoras e preservar totens e histórico armazenado.
+
+- Portable mode uses a visible server, automatic local port, duplicate-launch detection and graceful stop.
+- A versão portátil exibe o servidor, escolhe uma porta local, reconhece aberturas repetidas e encerra com segurança.
+
+- Added a repeatable Windows x64 portable build with automatic dashboard startup and preserved local data.
+- Adicionada compilação portátil para Windows x64 com abertura automática do painel e preservação dos dados locais.
+
 - Adopted the MIT License for FleetWatch and included it in the application publish output.
 - Added independent collection schedules, allowlisted ICMP/SNMP/WMI probes, durable readings, alerts, recovery, and cautious replacement detection.
 - Added inventory CRUD and CSV, diagnostics and device history, bilingual saved language, external settings editing, separate operator roles, and restart audit and confirmation.

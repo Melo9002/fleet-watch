@@ -8,6 +8,7 @@ TestResults/
 # Local configuration and runtime data
 .env
 .env.*
+snmp.secret
 appsettings.Local.json
 data/
 deployment/

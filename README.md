@@ -6,6 +6,10 @@ FleetWatch is a lightweight, self-hosted, modular infrastructure monitoring plat
 
 FleetWatch includes read-only ICMP/SNMP printer monitoring and Windows station inspection, persistent inventory and history, an operational dashboard, and role-gated administration. The default synthetic demo exercises both modules without reaching a real device. Windows Service scripts are included. Live hardware and the intended Windows service identity still require an authorized pilot.
 
+## Windows x64 portable
+
+Double-click `FleetWatch.cmd` inside **FleetWatch-Portable**. The dashboard opens automatically. Keep the server window open. Use `Stop-FleetWatch.cmd` to stop before copying the whole folder to a trusted PC. To build or update this folder from source, run `Build-Portable.cmd` with the .NET 10 SDK. [Portable data and credentials](docs/en/operations.md#moving-the-local-dashboard-windows-x64).
+
 ## Quick start
 
 Install Git and the [.NET 10 SDK](https://learn.microsoft.com/dotnet/core/install/windows). The repository pins the 10.0.4xx feature band in global.json.

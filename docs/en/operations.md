@@ -12,7 +12,13 @@ To capture documentation screenshots, use a fresh demo data directory and photog
 
 On Windows, publish the local build with `dotnet publish src/FleetWatch.Web -c Release -o data/local/app` and place your private configuration at `data/local/deployment.local.json`. Double-click `FleetWatch.cmd` for Start and open, Stop, Open panel, and Status. The panel listens at `http://127.0.0.1:5078`. Keep PC awake requests temporary sleep prevention until FleetWatch stops. This launcher runs in your Windows session. For automatic startup after reboot, use the Windows Service deployment.
 
-On another PC or Windows account, use option 8 in `FleetWatch.cmd` to enter the SNMP read community and optionally save the current FleetWatch operator password for the launcher. Windows protects these local credential files for the account that creates them. Set `FleetWatch:DataDirectory` in the deployment JSON to the absolute path of the inventory and history folder on the new PC, then start FleetWatch.
+On another PC or Windows account, use option 8 in `FleetWatch.cmd` to enter the SNMP read community. Windows protects that credential for the account that saves it. Set `FleetWatch:DataDirectory` in the deployment JSON to the absolute path of the inventory and history folder on the new PC, then start FleetWatch.
+
+The Windows launcher opens the dashboard without asking for a login. This mode accepts requests from localhost only and includes inventory and settings. Use an authenticated deployment for access from other PCs or for maintenance actions.
+
+The launcher uses a provisioned `FLEETWATCH_SNMP_COMMUNITY` environment variable or the saved community for the current Windows account. If neither is available, it shows how to get the community from the old monitor's `Community` setting or printer support. Save the read-only value with option 8 and restart FleetWatch. With live monitoring enabled, you can check printer reachability before setting up supply readings.
+
+To transfer the saved SNMP community, use option 9 on both PCs. FleetWatch creates the Git-ignored `data/local/snmp-transfer` folder automatically. Create a request on the new PC and copy `fleetwatch-snmp-request.cer` to the same folder on the old PC. Compare the displayed fingerprints and approve the export. Copy `fleetwatch-snmp-transfer.cms` back to the new PC and import within one day. Windows stores the credential locally and removes the transfer key after import.
 
 ## Printers
 
@@ -82,3 +88,17 @@ Station restart is off by default and requires MaintenanceOperator, one explicit
 Requested means the audit was recorded. Executed means the dispatch returned successfully. Verified requires independent reboot evidence, and only the synthetic executor supplies this evidence in the current release. Outcomes that are uncertain block repeat operations for the same station pending operator review. Never infer reboot completion from the HTTP response.
 
 Confine QA to synthetic and loopback scenarios. If probes fail, check Diagnostics, compare the time of the last attempt and reading, verify the exact allowlist and the service identity, and inspect the approved endpoint’s protocol settings. Neither physical printers nor a remote Windows station nor a real SCM install were exercised as part of this release campaign.
+
+### Moving the local dashboard (Windows x64)
+
+Run `Build-Portable.cmd` from the repository on a Windows x64 build PC with the .NET 10 SDK. The script opens `data/FleetWatch-Portable`. A fresh build starts in demo mode. Updates preserve that portable folder’s own database, configuration and optional SNMP file. They do not import the development profile. Stop the portable app before updating. Previous binaries remain under `data/portable-build` for recovery.
+
+Copy the complete stopped folder to a new local directory on a trusted Windows x64 PC. Open `FleetWatch.cmd` there. Leave the server window open. The bundled application chooses a free loopback port and opens the browser. Double-click again to reopen the same dashboard. The address can change on restart. Use `Stop-FleetWatch.cmd` in the same folder and Windows session, or Ctrl+C in the server window. No SDK, installation or PowerShell script is needed for normal portable start and stop. The portable dashboard grants local administrative access to anyone able to reach that loopback listener.
+
+Each copy has independent history. Avoid merging folders or launching over a network share. The launcher rejects network paths. A repeated launch signals the existing process by folder and Windows user session. A real database lock still prevents a second writer. For `FW-LOCK`, close older copies, including a service or another session using that database. Never delete database or lock files. Test with `powershell.exe -NoProfile -File scripts/Test-Portable.ps1` after building. It uses a separate synthetic profile and disables polling.
+
+For automatic SNMP on trusted copies, use a UTF-8 JSON object with a string field `community` in `data/local/snmp.local.json`. FleetWatch checks the environment, Windows credential, then this file. The file is ignored by Git but readable in plain text. Restrict access, use a read-only community and update all copies on rotation. Restart after changes.
+
+### Removing printers
+
+Administrators can expand **Remove all printers** under Inventory → Devices. The count includes printers hidden by search. Confirm and submit to remove them in one transaction. A changed printer list cancels the request. Totems and stored history remain subject to normal retention. Removed IDs are retired and new registrations do not inherit their history. For a revised list or an additional site, use the printer CSV update by serial number and review the monitoring allowlist.

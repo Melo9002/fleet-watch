@@ -7,6 +7,7 @@ public sealed class FleetWatchSettings
 
     public string DataDirectory { get; set; } = DefaultDataDirectory;
     public bool DemoMode { get; set; } = true;
+    public bool LocalDashboard { get; set; }
     public int StaleAfterSeconds { get; set; } = 180;
     public BrandingSettings Branding { get; set; } = new();
 

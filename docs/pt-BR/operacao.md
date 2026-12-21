@@ -12,7 +12,13 @@ Para capturas da documentação, use uma pasta de dados sintética nova. Capture
 
 No Windows, publique a versão local com `dotnet publish src/FleetWatch.Web -c Release -o data/local/app` e salve a configuração privada em `data/local/deployment.local.json`. Abra `FleetWatch.cmd` para iniciar, parar, abrir o painel ou ver o status. O painel fica em `http://127.0.0.1:5078`. A opção Manter PC acordado suspende temporariamente o repouso automático até o FleetWatch parar. O aplicativo roda na sua sessão do Windows. Para iniciar automaticamente depois de reiniciar o computador, use a instalação como serviço do Windows.
 
-Em outro computador ou outra conta do Windows, use a opção 8 do `FleetWatch.cmd` para cadastrar a comunidade SNMP de leitura. Se quiser, também salve no iniciador a senha atual do operador do FleetWatch. O Windows protege esses arquivos locais de credenciais para a conta que os criou. Em `FleetWatch:DataDirectory`, no JSON de implantação, informe o caminho absoluto da pasta de inventário e histórico no novo computador e inicie o FleetWatch.
+Em outro computador ou outra conta do Windows, use a opção 8 do `FleetWatch.cmd` para cadastrar a comunidade SNMP de leitura. O Windows protege essa credencial para a conta que a salvou. Em `FleetWatch:DataDirectory`, no JSON de implantação, informe o caminho absoluto da pasta de inventário e histórico no novo computador e inicie o FleetWatch.
+
+O iniciador do Windows abre o painel sem pedir login. Esse modo aceita acessos apenas por localhost e inclui inventário e configurações. Use uma implantação autenticada para acessar de outros computadores ou executar ações de manutenção.
+
+O iniciador usa a variável de ambiente `FLEETWATCH_SNMP_COMMUNITY` quando configurada, ou a comunidade salva para a conta atual do Windows. Sem esses dados, ele orienta a consultar a configuração `Community` do monitor antigo ou o suporte de impressoras. Salve a comunidade de leitura pela opção 8 e reinicie o FleetWatch. Com o monitoramento ativo, é possível verificar o alcance das impressoras antes de configurar as leituras de insumos.
+
+Para transferir a comunidade SNMP salva, use a opção 9 nos dois computadores. O FleetWatch cria automaticamente a pasta `data/local/snmp-transfer`, ignorada pelo Git. Crie uma solicitação no PC novo e copie `fleetwatch-snmp-request.cer` para a mesma pasta no PC antigo. Compare os códigos exibidos e confirme a exportação. Copie `fleetwatch-snmp-transfer.cms` de volta para o PC novo e importe em até um dia. O Windows armazena a credencial localmente e remove a chave de transferência após a importação.
 
 ## Impressoras
 
@@ -82,3 +88,17 @@ O reinício vem desativado. Exige MaintenanceOperator, um único alvo explícito
 Solicitado registra a auditoria. Executado significa que o envio retornou com sucesso. Verificado exige evidência independente de reinício, disponível nesta versão só na simulação. Resultado incerto bloqueia repetição pelo painel até revisão da equipe. Uma resposta HTTP não confirma reinício.
 
 O QA usa dados sintéticos e loopback. Para uma falha, compare o horário da última tentativa e leitura, confira a lista de endereços e a identidade, e verifique o protocolo no equipamento autorizado. Impressoras físicas, estações remotas e uma instalação real no Gerenciador de Serviços ainda precisam de validação separada.
+
+### Transferir o painel local (Windows x64)
+
+Execute `Build-Portable.cmd` no repositório em um PC Windows x64 com SDK do .NET 10. O script abre `data/FleetWatch-Portable`. A primeira compilação inicia em modo de demonstração. As atualizações preservam o banco, a configuração e o arquivo SNMP opcional dessa pasta portátil. O perfil de desenvolvimento não é importado. Pare a versão portátil antes de atualizar. Os binários anteriores ficam em `data/portable-build` para recuperação.
+
+Com o aplicativo parado, copie a pasta inteira para uma nova pasta local em um PC Windows x64 confiável. Abra `FleetWatch.cmd` nesse PC. Mantenha a janela do servidor aberta. O aplicativo escolhe uma porta local livre e abre o navegador. Abra o mesmo arquivo novamente para voltar ao painel. O endereço pode mudar ao reiniciar. Para encerrar, use `Stop-FleetWatch.cmd` na mesma pasta e sessão do Windows ou Ctrl+C na janela do servidor. O uso portátil normal dispensa SDK, instalação e scripts do PowerShell. Quem tiver acesso à porta local terá acesso administrativo ao painel.
+
+Cada cópia mantém um histórico independente. Evite mesclar pastas. O iniciador recusa caminhos de rede. Uma segunda abertura sinaliza a instância existente na mesma pasta e sessão do usuário. O bloqueio do banco continua impedindo gravações concorrentes. Em caso de `FW-LOCK`, encerre as cópias anteriores, inclusive serviços ou outras sessões que usem esse banco. Nunca apague o banco nem os arquivos de bloqueio. Após a compilação, teste com `powershell.exe -NoProfile -File scripts/Test-Portable.ps1`. O teste usa um perfil sintético separado e desativa a coleta.
+
+Para SNMP automático em cópias confiáveis, use um objeto JSON em UTF-8 com um campo de texto `community` em `data/local/snmp.local.json`. O FleetWatch consulta a variável de ambiente, a credencial do Windows e por último esse arquivo. O Git ignora o arquivo, mas o conteúdo fica em texto simples. Restrinja o acesso, use uma comunidade somente de leitura e atualize todas as cópias ao trocá-la. Reinicie após alterações.
+
+### Remoção de impressoras
+
+Em Inventário → Equipamentos, administradores podem abrir **Remover todas as impressoras**. A contagem inclui as impressoras ocultas pela busca. Confirme e envie para removê-las em uma transação. Mudanças na lista cancelam a solicitação. Os totens permanecem e o histórico armazenado segue a política de retenção. Os IDs removidos ficam reservados e novos registros não herdam o histórico. Para atualizar a lista ou acrescentar uma unidade, use a atualização por número de série no CSV de impressoras e confira os endereços autorizados para coleta.

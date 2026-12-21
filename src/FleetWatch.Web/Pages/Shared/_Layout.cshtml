@@ -1,11 +1,13 @@
 @using System.Globalization
 @using FleetWatch.Web
 @using FleetWatch.Web.Branding
+@using FleetWatch.Web.Configuration
 @using FleetWatch.Web.Security
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<UiText> Text
 @inject ResolvedBranding Branding
 @inject OperatorAccounts Accounts
+@inject FleetWatchSettings Settings
 @{
     var culture = CultureInfo.CurrentUICulture.Name;
     var route = Context.Request.Path.Value ?? "/";
@@ -54,14 +56,14 @@
             {
                 <a href="/Maintenance">@Text["Maintenance"]</a>
             }
-            @if (User.Identity?.IsAuthenticated == true)
+            @if (!Settings.LocalDashboard && User.Identity?.IsAuthenticated == true)
             {
                 <form method="post" action="/Login?handler=SignOut">
                     @Html.AntiForgeryToken()
                     <button type="submit">@Text["SignOut"]</button>
                 </form>
             }
-            else if (Accounts.HasAccounts)
+            else if (!Settings.LocalDashboard && Accounts.HasAccounts)
             {
                 <a href="/Login">@Text["SignIn"]</a>
             }

@@ -18,7 +18,7 @@ public interface IPrinterMibReader
     Task<PrinterMibResult> ReadAsync(IPAddress address, CancellationToken cancellationToken);
 }
 
-public sealed class SnmpPrinterMibReader(ProtocolProbeSettings settings) : IPrinterMibReader
+public sealed class SnmpPrinterMibReader(ProtocolProbeSettings settings, Func<string?>? readCommunity = null) : IPrinterMibReader
 {
     // RFC 3805 converts supply and colorant tables by their composite row indices.
     private const string SupplyPrefix = "1.3.6.1.2.1.43.11.1.1.";
@@ -33,7 +33,7 @@ public sealed class SnmpPrinterMibReader(ProtocolProbeSettings settings) : IPrin
 
     public async Task<PrinterMibResult> ReadAsync(IPAddress address, CancellationToken cancellationToken)
     {
-        var credential = Environment.GetEnvironmentVariable("FLEETWATCH_SNMP_COMMUNITY");
+        var credential = readCommunity == null ? Environment.GetEnvironmentVariable("FLEETWATCH_SNMP_COMMUNITY") : readCommunity();
         if (string.IsNullOrWhiteSpace(credential) || credential.Length > 256)
         {
             return new(AttemptOutcome.Error, "SnmpNotConfigured", []);

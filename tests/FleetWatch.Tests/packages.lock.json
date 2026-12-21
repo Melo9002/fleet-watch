@@ -457,7 +457,8 @@
           "FleetWatch.Core": "[1.0.0, )",
           "FleetWatch.Storage": "[1.0.0, )",
           "Lextm.SharpSnmpLib": "[12.5.9, )",
-          "Microsoft.Extensions.Hosting.WindowsServices": "[10.0.15, )"
+          "Microsoft.Extensions.Hosting.WindowsServices": "[10.0.15, )",
+          "System.Security.Cryptography.ProtectedData": "[10.0.15, )"
         }
       },
       "Lextm.SharpSnmpLib": {
@@ -487,6 +488,12 @@
           "Microsoft.Extensions.Logging.EventLog": "10.0.15",
           "System.ServiceProcess.ServiceController": "10.0.15"
         }
+      },
+      "System.Security.Cryptography.ProtectedData": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.15, )",
+        "resolved": "10.0.15",
+        "contentHash": "AG49oTxB0R4YQJzeIIHRgqyaI3SOT8Q8vEfGUcju2WxOvsBkDJU4FKTQ8gYQAYCxmHOHqyJL0UDGcCf8nzRoiw=="
       }
     }
   }
