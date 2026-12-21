@@ -71,4 +71,9 @@
   <data name="UpdateBySerialHelp" xml:space="preserve"><value>Use um CSV apenas com impressoras. Atualiza IP e dados de localização e preserva o histórico. Campos vazios mantêm o valor atual. Séries duplicadas e IPs de outras impressoras são ignorados. Para monitorar um IP novo, inclua-o na lista de IPs permitidos.</value></data>
   <data name="SerialImportResult" xml:space="preserve"><value>Importação concluída. Adicionadas: {0}. Atualizadas: {1}. Sem alterações: {2}. Conflitos ignorados: {3}.</value></data>
   <data name="PrinterUpdateOnly" xml:space="preserve"><value>Para atualizar pelo número de série, envie um CSV que contenha apenas impressoras.</value></data>
+  <data name="RemovePrinters" xml:space="preserve"><value>Remover todas as impressoras ({0})</value></data>
+  <data name="RemovePrintersHelp" xml:space="preserve"><value>Inclui as impressoras ocultas pela busca. Os totens e o histórico armazenado serão mantidos. Não há como desfazer. Os IDs removidos não poderão ser reutilizados. Para atualizar a lista e manter o histórico vinculado, atualize por número de série.</value></data>
+  <data name="ConfirmPrinters" xml:space="preserve"><value>Confirmo a remoção de todas as impressoras.</value></data>
+  <data name="PrintersChanged" xml:space="preserve"><value>A lista de impressoras mudou. Confira a lista e confirme novamente. Nenhuma impressora foi removida.</value></data>
+  <data name="RemovedPrinters" xml:space="preserve"><value>Impressoras removidas do inventário: {0}.</value></data>
 </root>

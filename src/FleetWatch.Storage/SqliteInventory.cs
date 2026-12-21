@@ -252,6 +252,30 @@ public sealed class SqliteInventory(string databasePath)
 
     private static string PreferSupplied(string supplied, string existing) => supplied.Length == 0 ? existing : supplied;
 
+    public static string PrinterSnapshot(IEnumerable<InventoryDevice> devices)
+    {
+        var printers = devices.Where(device => device.Module == "printers").OrderBy(device => device.Id, StringComparer.Ordinal);
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(printers)));
+    }
+
+    public int DeletePrinters(string snapshot)
+    {
+        using var connection = Open();
+        using var transaction = connection.BeginTransaction();
+        if (PrinterSnapshot(ReadRows(connection, transaction)) != snapshot)
+        {
+            return 0;
+        }
+
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "DELETE FROM devices WHERE module='printers';";
+        var count = command.ExecuteNonQuery();
+        transaction.Commit();
+        return count;
+    }
+
     public bool Delete(string id)
     {
         using var connection = Open();

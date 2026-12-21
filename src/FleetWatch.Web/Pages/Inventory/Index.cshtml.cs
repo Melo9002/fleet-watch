@@ -38,6 +38,12 @@ public sealed class IndexModel(SqliteInventory store, IStringLocalizer<Inventory
     public int? ConflictCount { get; set; }
     public string? ImportError { get; private set; }
 
+    public int PrinterCount { get; private set; }
+    public string PrinterSnapshot { get; private set; } = "";
+
+    [TempData]
+    public int? RemovedPrinters { get; set; }
+
     public bool Editing => !string.IsNullOrEmpty(Draft.Id);
     public bool AddressLocked => Editing && Devices.Any(device => device.Id == Draft.Id && device.Address.Length > 0);
 
@@ -73,6 +79,23 @@ public sealed class IndexModel(SqliteInventory store, IStringLocalizer<Inventory
         }
 
         Feedback = editing ? "Saved" : "Created";
+        return RedirectToPage();
+    }
+
+    public IActionResult OnPostDeletePrinters(bool confirmPrinters, string? snapshot)
+    {
+        if (!confirmPrinters)
+        {
+            return ShowError("ConfirmPrinters");
+        }
+
+        var removed = string.IsNullOrEmpty(snapshot) ? 0 : store.DeletePrinters(snapshot);
+        if (removed == 0)
+        {
+            return ShowError("PrintersChanged");
+        }
+
+        RemovedPrinters = removed;
         return RedirectToPage();
     }
 
@@ -166,6 +189,8 @@ public sealed class IndexModel(SqliteInventory store, IStringLocalizer<Inventory
     private void LoadInventory()
     {
         var devices = store.ReadAll();
+        PrinterCount = devices.Count(device => device.Module == "printers");
+        PrinterSnapshot = SqliteInventory.PrinterSnapshot(devices);
         var query = Query?.Trim();
         Devices = string.IsNullOrEmpty(query)
             ? devices

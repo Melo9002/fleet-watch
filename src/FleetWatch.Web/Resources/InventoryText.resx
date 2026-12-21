@@ -71,4 +71,9 @@
   <data name="UpdateBySerialHelp" xml:space="preserve"><value>For a printer-only CSV. Updates the IP and location details while keeping device history. Empty fields keep existing values. Duplicate serials and IPs assigned to other printers are skipped. New IPs need to be allowlisted for live monitoring.</value></data>
   <data name="SerialImportResult" xml:space="preserve"><value>Import complete. Added {0}, updated {1}, unchanged {2}, conflicts skipped {3}.</value></data>
   <data name="PrinterUpdateOnly" xml:space="preserve"><value>To update by serial number, upload a CSV containing only printers.</value></data>
+  <data name="RemovePrinters" xml:space="preserve"><value>Remove all printers ({0})</value></data>
+  <data name="RemovePrintersHelp" xml:space="preserve"><value>This includes printers hidden by search. Totems and stored history will be kept. This cannot be undone. Removed device IDs cannot be reused. To refresh a list and keep history linked, update by serial number instead.</value></data>
+  <data name="ConfirmPrinters" xml:space="preserve"><value>I confirm removal of all printers.</value></data>
+  <data name="PrintersChanged" xml:space="preserve"><value>The printer list changed. Review it and confirm again. No printers were removed.</value></data>
+  <data name="RemovedPrinters" xml:space="preserve"><value>Printers removed from inventory: {0}.</value></data>
 </root>

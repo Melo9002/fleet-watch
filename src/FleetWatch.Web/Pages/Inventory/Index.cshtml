@@ -10,6 +10,10 @@
 }
         <h1>@Text["Inventory"]</h1>
         <div asp-validation-summary="All" role="alert"></div>
+        @if (Model.RemovedPrinters is int removed)
+        {
+            <p class="import-result" role="status" data-condition="Healthy">@Text["RemovedPrinters", removed]</p>
+        }
         @if (Model.Feedback is { } feedback)
         {
             <p role="status">@Text[feedback]</p>
@@ -102,6 +106,18 @@
         </section>
         <section aria-labelledby="inventory-devices">
             <h2 id="inventory-devices">@Text["Devices"]</h2>
+            @if (Model.PrinterCount > 0)
+            {
+                <details class="remove-printers">
+                    <summary>@Text["RemovePrinters", Model.PrinterCount]</summary>
+                    <form method="post" asp-page-handler="DeletePrinters">
+                        <p>@Text["RemovePrintersHelp"]</p>
+                        <input type="hidden" name="snapshot" value="@Model.PrinterSnapshot" />
+                        <label><input type="checkbox" name="confirmPrinters" value="true" required /> @Text["ConfirmPrinters"]</label>
+                        <button type="submit">@Text["RemovePrinters", Model.PrinterCount]</button>
+                    </form>
+                </details>
+            }
             <form method="get">
                 <label asp-for="Query">@Text["Search"]</label>
                 <input asp-for="Query" type="search" maxlength="100" />

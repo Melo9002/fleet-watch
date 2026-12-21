@@ -158,6 +158,48 @@ public sealed partial class InventoryHttpTests
         Assert.Contains("CSV header does not match", rejected, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task RemoveAllPrintersChecksConfirmationSnapshotAndModuleAcrossFilters()
+    {
+        using var folder = new TemporaryDirectory();
+        await using var factory = Configure(folder.Path);
+        using var client = Client(factory);
+        client.DefaultRequestHeaders.Add("X-Inventory-Test-Actor", "administrator");
+        var store = factory.Services.GetRequiredService<SqliteInventory>();
+        var history = factory.Services.GetRequiredService<MonitoringStore>();
+        var printer = new InventoryDevice("first", "printers", "printer", "First", "", "");
+        var clock = new InventoryDevice("clock", "totems", "clock", "Clock", "", "");
+        Assert.True(store.InsertAll([printer, clock]));
+        history.Record(printer.Id, DateTimeOffset.UtcNow, new ProbeResult(AttemptOutcome.Observed, DeviceCondition.Healthy));
+
+        var html = await client.GetStringAsync("/Inventory?Query=Clock");
+        var token = Token(html);
+        Assert.Contains("Remove all printers (1)", html, StringComparison.Ordinal);
+        var snapshot = SqliteInventory.PrinterSnapshot(store.ReadAll());
+        Assert.Contains($"name=\"snapshot\" value=\"{snapshot}\"", html, StringComparison.Ordinal);
+        using var missing = await Submit(client, "DeletePrinters", token, new() { ["snapshot"] = snapshot });
+        Assert.Equal(HttpStatusCode.OK, missing.StatusCode);
+        Assert.Equal(2, store.ReadAll().Count);
+
+        Assert.True(store.InsertAll([printer with { Id = "second", Name = "Second" }]));
+        using var stale = await Submit(client, "DeletePrinters", token,
+            new() { ["snapshot"] = snapshot, ["confirmPrinters"] = "true" });
+        Assert.Contains("printer list changed", await stale.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal(3, store.ReadAll().Count);
+        Assert.Contains("Remover todas as impressoras (2)",
+            await client.GetStringAsync("/Inventory?culture=pt-BR&ui-culture=pt-BR"), StringComparison.Ordinal);
+
+        using var confirmed = await Submit(client, "DeletePrinters", token,
+            new() { ["snapshot"] = SqliteInventory.PrinterSnapshot(store.ReadAll()), ["confirmPrinters"] = "true" });
+        Assert.Equal(HttpStatusCode.Redirect, confirmed.StatusCode);
+        Assert.Equal(clock, Assert.Single(store.ReadAll()));
+        Assert.Single(history.ReadHistory(printer.Id));
+        Assert.False(store.InsertAll([printer]));
+        var result = await client.GetStringAsync("/Inventory?culture=en&ui-culture=en");
+        Assert.Contains("Printers removed from inventory: 2", result, StringComparison.Ordinal);
+        Assert.DoesNotContain("handler=DeletePrinters", result, StringComparison.Ordinal);
+    }
+
     private static WebApplicationFactory<Program> Configure(string path) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {

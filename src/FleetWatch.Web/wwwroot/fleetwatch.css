@@ -213,3 +213,10 @@ header { border-bottom: 1px solid var(--line); }
     .filters select { width: 100%; min-width: 0; }
     .filter-actions { flex-basis: 100%; }
 }
+
+.remove-printers { margin-block: 1rem; }
+.remove-printers summary, .remove-printers button {
+    width: fit-content; cursor: pointer; color: var(--critical); background: var(--critical-bg);
+    border: 1px solid var(--critical-border); border-radius: .5rem; padding: .5rem .75rem;
+}
+.remove-printers button { margin: .5rem; }
